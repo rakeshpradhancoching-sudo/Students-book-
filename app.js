@@ -15,6 +15,11 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
+import {
+  getDatabase, ref, onValue, onDisconnect,
+  set, serverTimestamp as databaseServerTimestamp
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyCZW_122Hq7Esk7vUETw5SwBkwCgQliEf8",
   authDomain: "students-book-d956b.firebaseapp.com",
@@ -22,12 +27,14 @@ const firebaseConfig = {
   storageBucket: "students-book-d956b.firebasestorage.app",
   messagingSenderId: "528811277495",
   appId: "1:528811277495:web:a7f1f9577338aa806fa132",
-  measurementId: "G-KP816DPLWQ"
+  measurementId: "G-KP816DPLWQ",
+  databaseURL: "https://students-book-d956b-default-rtdb.asia-southeast1.firebasedatabase.app/"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const rtdb = getDatabase(app);
 const googleProvider = new GoogleAuthProvider();
 
 const $ = id => document.getElementById(id);
@@ -37,7 +44,10 @@ let currentUser = null;
 let selectedChatUser = null;
 let stopPosts = null;
 let stopMessages = null;
+let stopPresence = null;
+let stopUserPresence = null;
 let allUsers = [];
+let presenceStarted = false;
 
 function errorText(error) {
   const messages = {
@@ -46,8 +56,9 @@ function errorText(error) {
     "auth/weak-password": "Password कम से कम 6 अक्षर का रखें।",
     "auth/invalid-credential": "Email या Password गलत है।",
     "auth/unauthorized-domain": "Firebase Authorized Domains में वेबसाइट का Domain जोड़ें।",
-    "permission-denied": "Firestore Rules ने अनुमति नहीं दी।"
+    "permission-denied": "Firebase Rules ने अनुमति नहीं दी।"
   };
+
   return messages[error.code] || error.message || "कुछ गलती हुई है।";
 }
 
@@ -62,11 +73,11 @@ function safe(value = "") {
 }
 
 async function ensureUser(user, role = "Student") {
-  const ref = doc(db, "users", user.uid);
-  const snap = await getDoc(ref);
+  const userRef = doc(db, "users", user.uid);
+  const snap = await getDoc(userRef);
 
   if (!snap.exists()) {
-    await setDoc(ref, {
+    await setDoc(userRef, {
       name: user.displayName || "Student",
       email: user.email || "",
       role,
@@ -82,8 +93,71 @@ async function ensureUser(user, role = "Student") {
   }
 }
 
+// ONLINE / OFFLINE SYSTEM
+
+function startPresence(user) {
+  if (presenceStarted) return;
+  presenceStarted = true;
+
+  const connectedRef = ref(rtdb, ".info/connected");
+  const statusRef = ref(rtdb, "status/" + user.uid);
+
+  stopPresence = onValue(connectedRef, async snapshot => {
+    if (snapshot.val() !== true) return;
+
+    try {
+      await onDisconnect(statusRef).set({
+        state: "offline",
+        lastSeen: databaseServerTimestamp()
+      });
+
+      await set(statusRef, {
+        state: "online",
+        lastSeen: databaseServerTimestamp()
+      });
+    } catch (error) {
+      console.error("Presence error:", error);
+    }
+  });
+}
+
+function watchUserPresence(uid) {
+  if (stopUserPresence) {
+    stopUserPresence();
+    stopUserPresence = null;
+  }
+
+  const statusRef = ref(rtdb, "status/" + uid);
+
+  stopUserPresence = onValue(statusRef, snapshot => {
+    const status = snapshot.val();
+    const box = $("chatUsers");
+
+    if (!box) return;
+
+    const name = safe(selectedChatUser?.name || "User");
+
+    if (status?.state === "online") {
+      box.innerHTML = `<strong>${name}</strong> <span style="color:green">● Online</span>`;
+    } else if (status?.lastSeen) {
+      const date = new Date(status.lastSeen);
+      box.innerHTML = `
+        <strong>${name}</strong>
+        <span style="color:gray">● Offline · Last seen ${date.toLocaleString("en-IN")}</span>
+      `;
+    } else {
+      box.innerHTML = `
+        <strong>${name}</strong>
+        <span style="color:gray">● Offline</span>
+      `;
+    }
+  });
+}
+
 // LOGIN / SIGNUP
+
 if (page === "index.html") {
+
   $("signupForm")?.addEventListener("submit", async e => {
     e.preventDefault();
 
@@ -95,18 +169,30 @@ if (page === "index.html") {
     try {
       $("authMessage").textContent = "Account बनाया जा रहा है...";
 
-      const result = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(result.user, { displayName: name });
+      const result = await createUserWithEmailAndPassword(
+        auth, email, password
+      );
+
+      await updateProfile(result.user, {
+        displayName: name
+      });
 
       await setDoc(doc(db, "users", result.user.uid), {
-        name, email, role, bio: "", photo: "",
-        schoolName: "", studentClass: "",
-        studentAge: "", studentAddress: "",
+        name,
+        email,
+        role,
+        bio: "",
+        photo: "",
+        schoolName: "",
+        studentClass: "",
+        studentAge: "",
+        studentAddress: "",
         following: [],
         createdAt: serverTimestamp()
       }, { merge: true });
 
       location.href = "home.html";
+
     } catch (error) {
       console.error(error);
       $("authMessage").textContent = errorText(error);
@@ -122,7 +208,9 @@ if (page === "index.html") {
         $("loginEmail").value.trim(),
         $("loginPassword").value
       );
+
       location.href = "home.html";
+
     } catch (error) {
       console.error(error);
       $("authMessage").textContent = errorText(error);
@@ -133,8 +221,10 @@ if (page === "index.html") {
     try {
       await signInWithPopup(auth, googleProvider);
       location.href = "home.html";
+
     } catch (error) {
       console.error(error);
+
       if (error.code === "auth/popup-blocked") {
         await signInWithRedirect(auth, googleProvider);
       } else {
@@ -158,11 +248,20 @@ if (page === "index.html") {
 }
 
 // AUTH CHECK
+
 onAuthStateChanged(auth, async user => {
   currentUser = user;
 
   if (!user) {
-    if (page !== "index.html") location.href = "index.html";
+    presenceStarted = false;
+
+    if (stopPresence) stopPresence();
+    if (stopUserPresence) stopUserPresence();
+
+    if (page !== "index.html") {
+      location.href = "index.html";
+    }
+
     return;
   }
 
@@ -173,6 +272,8 @@ onAuthStateChanged(auth, async user => {
 
   try {
     await ensureUser(user);
+
+    startPresence(user);
 
     if (page === "home.html") loadFeed();
     if (page === "explore.html") loadUsers();
@@ -186,6 +287,7 @@ onAuthStateChanged(auth, async user => {
 });
 
 // HOME FEED
+
 function loadFeed() {
   const feed = $("feed");
   if (!feed) return;
@@ -216,7 +318,9 @@ function loadFeed() {
         <small> · Students Book</small>
         <p>${safe(post.text || "")}</p>
         <div class="post-actions">
-          <button class="like">${liked ? "❤️ Liked" : "♡ Like"} (${(post.likes || []).length})</button>
+          <button class="like">
+            ${liked ? "❤️ Liked" : "♡ Like"} (${(post.likes || []).length})
+          </button>
           <button class="share">Share</button>
         </div>
       `;
@@ -235,6 +339,7 @@ function loadFeed() {
 
       div.querySelector(".share").onclick = async () => {
         const url = location.origin + location.pathname + "#post-" + id;
+
         try {
           if (navigator.share) {
             await navigator.share({
@@ -253,6 +358,7 @@ function loadFeed() {
 
       feed.appendChild(div);
     });
+
   }, error => {
     console.error(error);
     feed.textContent = errorText(error);
@@ -260,6 +366,7 @@ function loadFeed() {
 }
 
 // CREATE POST
+
 $("createPostButton")?.addEventListener("click", async () => {
   const text = $("postText").value.trim();
 
@@ -280,11 +387,13 @@ $("createPostButton")?.addEventListener("click", async () => {
     });
 
     $("postText").value = "";
+
     if ($("postMessage")) {
       $("postMessage").textContent = "पोस्ट शेयर हो गई!";
     } else {
       location.href = "home.html";
     }
+
   } catch (error) {
     console.error(error);
     alert(errorText(error));
@@ -292,6 +401,7 @@ $("createPostButton")?.addEventListener("click", async () => {
 });
 
 // EXPLORE USERS
+
 async function loadUsers() {
   const results = $("searchResults");
   if (!results) return;
@@ -310,6 +420,7 @@ async function loadUsers() {
     });
 
     renderUsers(allUsers);
+
   } catch (error) {
     console.error(error);
     results.textContent = errorText(error);
@@ -328,15 +439,13 @@ function renderUsers(users) {
   }
 
   users.forEach(user => {
-    const following = userIsFollowed(user.uid);
-
     const div = document.createElement("div");
     div.className = "user";
 
     div.innerHTML = `
       <strong>${safe(user.name || "Student")}</strong>
       <p>${safe(user.role || "Student")}</p>
-      <button class="followUser">${following ? "Following" : "Follow"}</button>
+      <button class="followUser">Follow</button>
       <button class="messageUser">Message</button>
     `;
 
@@ -349,16 +458,12 @@ function renderUsers(users) {
         uid: user.uid,
         name: user.name || "Student"
       }));
+
       location.href = "chat.html";
     };
 
     results.appendChild(div);
   });
-}
-
-function userIsFollowed(uid) {
-  const own = allUsers.find(u => u.uid === currentUser?.uid);
-  return (own?.following || []).includes(uid);
 }
 
 $("searchUsers")?.addEventListener("input", () => {
@@ -371,6 +476,7 @@ $("searchUsers")?.addEventListener("input", () => {
 });
 
 // FOLLOW / UNFOLLOW
+
 async function toggleFollow(targetUid) {
   if (!currentUser || targetUid === currentUser.uid) return;
 
@@ -389,14 +495,8 @@ async function toggleFollow(targetUid) {
       });
     }
 
-    const updated = await getDoc(ownRef);
-    const myIndex = allUsers.findIndex(u => u.uid === currentUser.uid);
+    alert("Follow सूची अपडेट हो गई!");
 
-    if (myIndex >= 0) {
-      allUsers[myIndex].following = updated.data()?.following || [];
-    }
-
-    renderUsers(allUsers);
   } catch (error) {
     console.error(error);
     alert("Follow नहीं हुआ: " + errorText(error));
@@ -404,20 +504,39 @@ async function toggleFollow(targetUid) {
 }
 
 // PROFILE
+
 async function loadProfile() {
-  const ref = doc(db, "users", currentUser.uid);
-  const snap = await getDoc(ref);
+  const profileRef = doc(db, "users", currentUser.uid);
+  const snap = await getDoc(profileRef);
   const profile = snap.exists() ? snap.data() : {};
 
-  if ($("profileName")) $("profileName").value = profile.name || currentUser.displayName || "";
-  if ($("schoolName")) $("schoolName").value = profile.schoolName || "";
-  if ($("studentClass")) $("studentClass").value = profile.studentClass || "";
-  if ($("studentAge")) $("studentAge").value = profile.studentAge || "";
-  if ($("studentAddress")) $("studentAddress").value = profile.studentAddress || "";
-  if ($("profileBio")) $("profileBio").value = profile.bio || "";
+  if ($("profileName")) {
+    $("profileName").value = profile.name || currentUser.displayName || "";
+  }
+
+  if ($("schoolName")) {
+    $("schoolName").value = profile.schoolName || "";
+  }
+
+  if ($("studentClass")) {
+    $("studentClass").value = profile.studentClass || "";
+  }
+
+  if ($("studentAge")) {
+    $("studentAge").value = profile.studentAge || "";
+  }
+
+  if ($("studentAddress")) {
+    $("studentAddress").value = profile.studentAddress || "";
+  }
+
+  if ($("profileBio")) {
+    $("profileBio").value = profile.bio || "";
+  }
 
   if ($("profileDisplayName")) {
-    $("profileDisplayName").textContent = profile.name || currentUser.displayName || "My Profile";
+    $("profileDisplayName").textContent =
+      profile.name || currentUser.displayName || "My Profile";
   }
 
   if ($("profileDisplayRole")) {
@@ -438,9 +557,9 @@ async function loadProfile() {
     `;
   }
 
-  const following = profile.following || [];
   if ($("followingCount")) {
-    $("followingCount").textContent = following.length;
+    $("followingCount").textContent =
+      (profile.following || []).length;
   }
 
   try {
@@ -448,6 +567,7 @@ async function loadProfile() {
       collection(db, "users"),
       where("following", "array-contains", currentUser.uid)
     );
+
     const followersSnap = await getDocs(followersQuery);
 
     if ($("followerCount")) {
@@ -457,7 +577,6 @@ async function loadProfile() {
     console.error("Followers count:", error);
   }
 
-  // अपनी Profile पर Follow Button की जरूरत नहीं है
   if ($("followButton")) {
     $("followButton").style.display = "none";
   }
@@ -506,6 +625,7 @@ $("saveProfile")?.addEventListener("click", async () => {
 });
 
 // PROFILE PHOTO PREVIEW
+
 $("profilePhotoFile")?.addEventListener("change", event => {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -527,28 +647,58 @@ $("profilePhotoFile")?.addEventListener("change", event => {
 });
 
 // CHAT
+
 function startChat() {
   const saved = localStorage.getItem("studentsBookChatUser");
 
   if (!saved) {
-    $("chatUsers").textContent = "पहले Explore पेज पर जाकर किसी User को चुनें।";
+    $("chatUsers").textContent =
+      "पहले Explore पेज पर जाकर किसी User को चुनें।";
     return;
   }
 
   try {
     selectedChatUser = JSON.parse(saved);
-    $("chatUsers").textContent = "Chat with " + selectedChatUser.name;
+
+    watchUserPresence(selectedChatUser.uid);
     loadMessages();
+
   } catch (error) {
     console.error(error);
     $("chatUsers").textContent = "User चुनने के लिए Explore पर जाएँ।";
   }
 }
 
+function messageTick(status) {
+  if (status === "read") {
+    return '<span style="color:#2196f3">✓✓</span>';
+  }
+
+  if (status === "delivered") {
+    return '<span style="color:gray">✓✓</span>';
+  }
+
+  return '<span style="color:gray">✓</span>';
+}
+
+async function updateMessageStatus(messageId, roomId, status) {
+  try {
+    await updateDoc(
+      doc(db, "chats", roomId, "messages", messageId),
+      { status }
+    );
+  } catch (error) {
+    console.error("Message status error:", error);
+  }
+}
+
 function loadMessages() {
   if (!selectedChatUser || !currentUser) return;
 
-  const roomId = [currentUser.uid, selectedChatUser.uid].sort().join("_");
+  const roomId = [
+    currentUser.uid,
+    selectedChatUser.uid
+  ].sort().join("_");
 
   const messagesQuery = query(
     collection(db, "chats", roomId, "messages"),
@@ -563,23 +713,37 @@ function loadMessages() {
 
     snapshot.forEach(messageDoc => {
       const message = messageDoc.data();
+      const mine = message.senderId === currentUser.uid;
+
       const div = document.createElement("div");
       div.className = "post";
 
       div.innerHTML = `
-        <strong>${message.senderId === currentUser.uid ? "You" : safe(selectedChatUser.name)}</strong>
+        <strong>${mine ? "You" : safe(selectedChatUser.name)}</strong>
         <p>${safe(message.text || "")}</p>
+        ${mine ? `<small>${messageTick(message.status)}</small>` : ""}
       `;
 
       box.appendChild(div);
+
+      // सामने वाले के संदेश को Delivered और Read करना
+      if (!mine && message.status === "sent") {
+        updateMessageStatus(messageDoc.id, roomId, "delivered")
+          .then(() => updateMessageStatus(messageDoc.id, roomId, "read"));
+      } else if (!mine && message.status === "delivered") {
+        updateMessageStatus(messageDoc.id, roomId, "read");
+      }
     });
 
     box.scrollTop = box.scrollHeight;
+
   }, error => {
     console.error(error);
     $("chatMessages").textContent = errorText(error);
   });
 }
+
+// SEND MESSAGE
 
 $("sendMessage")?.addEventListener("click", async () => {
   if (!currentUser) {
@@ -592,21 +756,30 @@ $("sendMessage")?.addEventListener("click", async () => {
     return;
   }
 
-  const messageText = $("messageText");
-  const text = messageText.value.trim();
+  const messageInput = $("messageText");
+  const text = messageInput.value.trim();
+
   if (!text) return;
 
-  const roomId = [currentUser.uid, selectedChatUser.uid].sort().join("_");
+  const roomId = [
+    currentUser.uid,
+    selectedChatUser.uid
+  ].sort().join("_");
 
   try {
-    await addDoc(collection(db, "chats", roomId, "messages"), {
-      senderId: currentUser.uid,
-      receiverId: selectedChatUser.uid,
-      text,
-      createdAt: serverTimestamp()
-    });
+    await addDoc(
+      collection(db, "chats", roomId, "messages"),
+      {
+        senderId: currentUser.uid,
+        receiverId: selectedChatUser.uid,
+        text,
+        status: "sent",
+        createdAt: serverTimestamp()
+      }
+    );
 
-    messageText.value = "";
+    messageInput.value = "";
+
   } catch (error) {
     console.error(error);
     alert("Message नहीं भेजा गया: " + errorText(error));
@@ -614,14 +787,19 @@ $("sendMessage")?.addEventListener("click", async () => {
 });
 
 // LOGOUT
+
 $("logoutButton")?.addEventListener("click", async () => {
   try {
     if (stopPosts) stopPosts();
     if (stopMessages) stopMessages();
+    if (stopPresence) stopPresence();
+    if (stopUserPresence) stopUserPresence();
 
     localStorage.removeItem("studentsBookChatUser");
+
     await signOut(auth);
     location.href = "index.html";
+
   } catch (error) {
     alert(errorText(error));
   }
