@@ -1,0 +1,105 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f0fa;
+  color: #222;
+}
+
+header {
+  background: linear-gradient(120deg, #833ab4, #e1306c, #fd8d32);
+  color: white;
+  padding: 18px;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+button {
+  background: linear-gradient(120deg, #833ab4, #e1306c);
+  color: white;
+  border: none;
+  padding: 11px 16px;
+  border-radius: 8px;
+  margin: 5px;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.post, .create-post, .welcome {
+  background: white;
+  margin: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #ddd;
+}
+
+.post p {
+  margin: 12px 0;
+  line-height: 1.5;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  padding: 15px 5px;
+  box-shadow: 0 -2px 8px #ddd;
+}
+
+nav a {
+  color: #833ab4;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.stories {
+  display: flex;
+  overflow-x: auto;
+  gap: 15px;
+  background: white;
+  margin: 12px;
+  padding: 15px;
+  border-radius: 12px;
+}
+
+.story {
+  min-width: 65px;
+  text-align: center;
+}
+
+.story img {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  border: 3px solid #e1306c;
+  object-fit: cover;
+}
+
+@media (min-width: 700px) {
+  body {
+    max-width: 600px;
+    margin: auto;
+  }
+}
