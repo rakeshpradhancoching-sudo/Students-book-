@@ -1,144 +1,73 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#833ab4">
-<title>Students Book</title>
-<link rel="manifest" href="manifest.webmanifest">
+<title>Students Book - Login</title>
 <link rel="stylesheet" href="style.css">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f3f8;font-family:Arial,sans-serif;color:#222}
-header{background:linear-gradient(120deg,#833ab4,#e1306c,#fd8d32);color:white;padding:17px;font-size:23px;font-weight:bold;position:sticky;top:0;z-index:5}
-#authArea{max-width:430px;margin:25px auto;padding:18px}
-.auth-card,.content-card{background:white;padding:18px;border-radius:14px;margin-bottom:15px;box-shadow:0 2px 10px #00000012}
-input,textarea,select{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
-button{border:0;padding:12px;border-radius:9px;background:#833ab4;color:white;font-weight:bold;cursor:pointer}
-.full{width:100%;margin-top:8px}
-.auth-card h2{text-align:center;color:#833ab4}
-.auth-card p{text-align:center}
-.page{display:none;padding:14px;padding-bottom:90px;max-width:700px;margin:auto}
-.page.active{display:block}
-.bottom-nav{position:fixed;bottom:0;left:0;width:100%;background:white;display:flex;justify-content:space-around;padding:9px 2px;box-shadow:0 -2px 12px #0002;z-index:10}
-.nav-btn{background:white;color:#666;padding:7px 3px;flex:1;font-size:12px;border-radius:0}
-.nav-btn.active{color:#833ab4;font-weight:bold}
-.nav-btn span{display:block;font-size:21px;margin-bottom:3px}
-.post{background:white;border-radius:13px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #00000012}
-.post small{color:#777}
-.post-actions{display:flex;gap:8px;margin-top:12px}
-.post-actions button{flex:1}
-#appArea{display:none}
-h2{color:#833ab4}
-#authMessage{color:#d22;text-align:center}
+body{margin:0;background:#f5f3f8;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#833ab4,#e1306c,#fd8d32);color:white;padding:20px;text-align:center;font-size:25px;font-weight:bold}
+.auth{max-width:420px;margin:35px auto;padding:18px}
+.card{background:white;padding:22px;border-radius:15px;box-shadow:0 2px 12px #0001}
+h2{text-align:center;color:#833ab4}
+input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
+button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:9px;background:linear-gradient(120deg,#833ab4,#e1306c);color:white;font-size:16px;font-weight:bold}
+p{text-align:center}
+a{color:#833ab4;font-weight:bold}
+#authMessage{color:#d22;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-
 <header>Students Book</header>
 
-<div id="authArea">
-  <div class="auth-card" id="signupSection">
-    <h2>Create Account</h2>
-    <form id="signupForm">
-      <input id="signupName" placeholder="पूरा नाम" required>
-      <input id="signupEmail" type="email" placeholder="Email" required>
-      <input id="signupPassword" type="password" placeholder="Password (कम से कम 6 अक्षर)" required minlength="6">
-      <select id="signupRole">
-        <option value="Student">Student</option>
-        <option value="Teacher">Teacher</option>
-      </select>
-      <button class="full" type="submit">Sign Up</button>
-    </form>
-    <button class="full" id="googleSignup" type="button">Continue with Google</button>
-    <p>पहले से अकाउंट है? <a href="#" id="showLogin">Login करें</a></p>
-  </div>
-
-  <div class="auth-card" id="loginSection" style="display:none">
-    <h2>Welcome Back</h2>
-    <form id="loginForm">
-      <input id="loginEmail" type="email" placeholder="Email" required>
-      <input id="loginPassword" type="password" placeholder="Password" required>
-      <button class="full" type="submit">Login</button>
-    </form>
-    <button class="full" id="googleLogin" type="button">Login with Google</button>
-    <p>नया अकाउंट? <a href="#" id="showSignup">Sign Up करें</a></p>
-  </div>
-  <p id="authMessage"></p>
+<div class="auth">
+<div class="card" id="signupSection">
+<h2>Create Account</h2>
+<form id="signupForm">
+<input id="signupName" placeholder="पूरा नाम" required>
+<input id="signupEmail" type="email" placeholder="Email" required>
+<input id="signupPassword" type="password" placeholder="Password (कम से कम 6 अक्षर)" required minlength="6">
+<select id="signupRole">
+<option value="Student">Student</option>
+<option value="Teacher">Teacher</option>
+</select>
+<button type="submit">Sign Up</button>
+</form>
+<button id="googleSignup" type="button">Continue with Google</button>
+<p>पहले से अकाउंट है? <a href="#" id="showLogin">Login करें</a></p>
 </div>
 
-<div id="appArea">
-  <section class="page active" id="homeSection">
-    <h2>Home</h2>
-    <div id="feed"></div>
-  </section>
-
-  <section class="page" id="exploreSection">
-    <h2>Explore Students & Teachers</h2>
-    <input id="searchUsers" placeholder="नाम से खोजें...">
-    <div id="searchResults"></div>
-  </section>
-
-  <section class="page" id="postSection">
-    <h2>Create Post</h2>
-    <div class="content-card">
-      <textarea id="postText" rows="5" placeholder="आपके मन में क्या है?"></textarea>
-      <button class="full" id="createPostButton">Share Post</button>
-    </div>
-  </section>
-
-  <section class="page" id="chatSection">
-    <h2>Messages</h2>
-    <div class="content-card">
-      <h3>Students और Teachers</h3>
-      <div id="chatUsers">किसी यूजर को खोजने के लिए Explore पर जाएँ।</div>
-      <div id="chatMessages"></div>
-      <input id="messageText" placeholder="अपना मैसेज लिखें...">
-      <button class="full" id="sendMessage">Send</button>
-    </div>
-  </section>
-
-  <section class="page" id="profileSection">
-    <h2>My Profile</h2>
-    <div class="content-card">
-      <div id="profileDetails"></div>
-      <input id="profileName" placeholder="आपका नाम">
-      <textarea id="profileBio" placeholder="अपने बारे में लिखें"></textarea>
-      <button class="full" id="saveProfile">Save Profile</button>
-      <button class="full" id="logoutButton" style="background:#d33">Logout</button>
-    </div>
-  </section>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-page="homeSection"><span>⌂</span>Home</button>
-    <button class="nav-btn" data-page="exploreSection"><span>⌕</span>Explore</button>
-    <button class="nav-btn" data-page="postSection"><span>＋</span>Post</button>
-    <button class="nav-btn" data-page="chatSection"><span>✉</span>Chat</button>
-    <button class="nav-btn" data-page="profileSection"><span>♙</span>Profile</button>
-  </nav>
+<div class="card" id="loginSection" style="display:none">
+<h2>Welcome Back</h2>
+<form id="loginForm">
+<input id="loginEmail" type="email" placeholder="Email" required>
+<input id="loginPassword" type="password" placeholder="Password" required>
+<button type="submit">Login</button>
+</form>
+<button id="googleLogin" type="button">Login with Google</button>
+<p>नया अकाउंट? <a href="#" id="showSignup">Sign Up करें</a></p>
+</div>
+<p id="authMessage"></p>
 </div>
 
 <script>
-document.querySelectorAll(".nav-btn").forEach(button=>{
-  button.addEventListener("click",()=>{
-    document.querySelectorAll(".page").forEach(page=>page.classList.remove("active"));
-    document.querySelectorAll(".nav-btn").forEach(btn=>btn.classList.remove("active"));
-    document.getElementById(button.dataset.page).classList.add("active");
-    button.classList.add("active");
-  });
-});
-document.getElementById("showLogin").onclick=e=>{
-  e.preventDefault();
-  document.getElementById("signupSection").style.display="none";
-  document.getElementById("loginSection").style.display="block";
+document.getElementById("showLogin").onclick = e => {
+ e.preventDefault();
+ document.getElementById("signupSection").style.display="none";
+ document.getElementById("loginSection").style.display="block";
+ document.getElementById("authMessage").textContent="";
 };
-document.getElementById("showSignup").onclick=e=>{
-  e.preventDefault();
-  document.getElementById("loginSection").style.display="none";
-  document.getElementById("signupSection").style.display="block";
+document.getElementById("showSignup").onclick = e => {
+ e.preventDefault();
+ document.getElementById("loginSection").style.display="none";
+ document.getElementById("signupSection").style.display="block";
+ document.getElementById("authMessage").textContent="";
 };
 </script>
-
 <script type="module" src="app.js"></script>
 </body>
 </html>
