@@ -7,22 +7,166 @@
   <meta name="theme-color" content="#833ab4">
   <title>Students Book - Home</title>
   <link rel="stylesheet" href="style.css">
+
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #f5f3f8; font-family: Arial, sans-serif; color: #222; }
-    header { background: linear-gradient(120deg,#833ab4,#e1306c,#fd8d32); color: white; padding: 17px; font-size: 23px; font-weight: bold; position: sticky; top: 0; z-index: 5; }
-    main { max-width: 650px; margin: auto; padding: 15px 12px 90px; }
+
+    body {
+      margin: 0;
+      background: #f5f3f8;
+      font-family: Arial, sans-serif;
+      color: #222;
+    }
+
+    header {
+      background: linear-gradient(120deg,#833ab4,#e1306c,#fd8d32);
+      color: white;
+      padding: 17px;
+      font-size: 23px;
+      font-weight: bold;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    main {
+      max-width: 650px;
+      margin: auto;
+      padding: 15px 12px 90px;
+    }
+
     h2 { color: #833ab4; }
-    .post { background: white; border-radius: 13px; padding: 16px; margin: 13px 0; box-shadow: 0 2px 8px #00000012; }
+
+    .post {
+      background: white;
+      border-radius: 13px;
+      padding: 16px;
+      margin: 13px 0;
+      box-shadow: 0 2px 8px #00000012;
+    }
+
     .post small { color: #777; }
-    .post-actions { display: flex; gap: 8px; margin-top: 12px; }
-    .post-actions button { flex: 1; padding: 11px; border: 0; border-radius: 8px; background: #833ab4; color: white; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 9px 2px; box-shadow: 0 -2px 12px #0002; z-index: 10; }
-    .bottom-nav a { flex: 1; text-align: center; text-decoration: none; color: #666; font-size: 12px; padding: 5px 2px; }
-    .bottom-nav a span { display: block; font-size: 21px; margin-bottom: 3px; }
-    .bottom-nav a.active { color: #833ab4; font-weight: bold; }
+
+    .post-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .post-actions button {
+      flex: 1;
+      padding: 11px;
+      border: 0;
+      border-radius: 8px;
+      background: #833ab4;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* Comment section */
+    .comments-section {
+      margin-top: 15px;
+      padding-top: 12px;
+      border-top: 1px solid #eee;
+    }
+
+    .comments-section h4 {
+      margin: 5px 0 12px;
+      color: #833ab4;
+    }
+
+    .comment-item {
+      background: #f7f5fa;
+      border-radius: 10px;
+      padding: 10px;
+      margin: 9px 0;
+    }
+
+    .comment-item p {
+      margin: 6px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .comment-actions {
+      display: flex;
+      gap: 15px;
+      margin-top: 8px;
+    }
+
+    .comment-actions button {
+      border: 0;
+      background: transparent;
+      color: #833ab4;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .comment-replies {
+      margin: 9px 0 0 18px;
+      padding-left: 10px;
+      border-left: 2px solid #d8c3e8;
+    }
+
+    .comment-input-area {
+      display: flex;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .comment-input-area input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      outline: none;
+    }
+
+    .comment-input-area button {
+      border: 0;
+      border-radius: 20px;
+      padding: 0 16px;
+      background: #833ab4;
+      color: white;
+      font-weight: bold;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 9px 2px;
+      box-shadow: 0 -2px 12px #0002;
+      z-index: 10;
+    }
+
+    .bottom-nav a {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      color: #666;
+      font-size: 12px;
+      padding: 5px 2px;
+    }
+
+    .bottom-nav a span {
+      display: block;
+      font-size: 21px;
+      margin-bottom: 3px;
+    }
+
+    .bottom-nav a.active {
+      color: #833ab4;
+      font-weight: bold;
+    }
   </style>
 </head>
+
 <body>
 
 <header>Students Book</header>
