@@ -49,6 +49,9 @@ let stopUserPresence = null;
 let allUsers = [];
 let presenceStarted = false;
 
+let stopCommentListeners = [];
+let stopReplyListeners = [];
+
 function errorText(error) {
   const messages = {
     "auth/email-already-in-use": "यह Email पहले से रजिस्टर है।",
@@ -93,7 +96,7 @@ async function ensureUser(user, role = "Student") {
   }
 }
 
-// ONLINE / OFFLINE SYSTEM
+// ONLINE / OFFLINE
 
 function startPresence(user) {
   if (presenceStarted) return;
@@ -132,7 +135,6 @@ function watchUserPresence(uid) {
   stopUserPresence = onValue(statusRef, snapshot => {
     const status = snapshot.val();
     const box = $("chatUsers");
-
     if (!box) return;
 
     const name = safe(selectedChatUser?.name || "User");
@@ -146,10 +148,7 @@ function watchUserPresence(uid) {
         <span style="color:gray">● Offline · Last seen ${date.toLocaleString("en-IN")}</span>
       `;
     } else {
-      box.innerHTML = `
-        <strong>${name}</strong>
-        <span style="color:gray">● Offline</span>
-      `;
+      box.innerHTML = `<strong>${name}</strong> <span style="color:gray">● Offline</span>`;
     }
   });
 }
@@ -272,7 +271,6 @@ onAuthStateChanged(auth, async user => {
 
   try {
     await ensureUser(user);
-
     startPresence(user);
 
     if (page === "home.html") loadFeed();
@@ -286,7 +284,7 @@ onAuthStateChanged(auth, async user => {
   }
 });
 
-// HOME FEED
+// HOME FEED + COMMENT + REPLY
 
 function loadFeed() {
   const feed = $("feed");
@@ -299,6 +297,12 @@ function loadFeed() {
 
   stopPosts = onSnapshot(postsQuery, snapshot => {
     feed.innerHTML = "";
+
+    stopCommentListeners.forEach(stop => stop());
+    stopReplyListeners.forEach(stop => stop());
+
+    stopCommentListeners = [];
+    stopReplyListeners = [];
 
     if (snapshot.empty) {
       feed.textContent = "अभी कोई पोस्ट नहीं है। पहली पोस्ट आप करें!";
@@ -317,13 +321,29 @@ function loadFeed() {
         <strong>${safe(post.userName || "Student")}</strong>
         <small> · Students Book</small>
         <p>${safe(post.text || "")}</p>
+
         <div class="post-actions">
           <button class="like">
-            ${liked ? "❤️ Liked" : "♡ Like"} (${(post.likes || []).length})
+            ${liked ? "❤️ Liked" : "♡ Like"}
+            (${(post.likes || []).length})
           </button>
           <button class="share">Share</button>
         </div>
+
+        <div class="comments-section">
+          <h4>💬 Comments</h4>
+          <div class="comments-list">Comments लोड हो रहे हैं...</div>
+
+          <div class="comment-input-area">
+            <input class="comment-input"
+              type="text"
+              placeholder="अपना सवाल या जवाब लिखें...">
+            <button class="send-comment">Send</button>
+          </div>
+        </div>
       `;
+
+      // POST LIKE
 
       div.querySelector(".like").onclick = async () => {
         try {
@@ -336,6 +356,8 @@ function loadFeed() {
           alert(errorText(error));
         }
       };
+
+      // SHARE POST
 
       div.querySelector(".share").onclick = async () => {
         const url = location.origin + location.pathname + "#post-" + id;
@@ -356,7 +378,214 @@ function loadFeed() {
         }
       };
 
+      // ADD COMMENT
+
+      const commentInput = div.querySelector(".comment-input");
+
+      div.querySelector(".send-comment").onclick = async () => {
+        const text = commentInput.value.trim();
+
+        if (!text) {
+          alert("Comment लिखें।");
+          return;
+        }
+
+        try {
+          await addDoc(collection(db, "posts", id, "comments"), {
+            userId: currentUser.uid,
+            userName: currentUser.displayName || "Student",
+            text,
+            likes: [],
+            createdAt: serverTimestamp()
+          });
+
+          commentInput.value = "";
+
+        } catch (error) {
+          console.error(error);
+          alert("Comment नहीं हुआ: " + errorText(error));
+        }
+      };
+
       feed.appendChild(div);
+
+      // LOAD COMMENTS
+
+      const commentsBox = div.querySelector(".comments-list");
+
+      const commentsQuery = query(
+        collection(db, "posts", id, "comments"),
+        orderBy("createdAt", "asc")
+      );
+
+      const stopComments = onSnapshot(commentsQuery, commentsSnap => {
+        commentsBox.innerHTML = "";
+
+        if (commentsSnap.empty) {
+          commentsBox.textContent = "अभी कोई Comment नहीं है।";
+          return;
+        }
+
+        commentsSnap.forEach(commentDoc => {
+          const comment = commentDoc.data();
+          const commentId = commentDoc.id;
+          const commentLiked = (comment.likes || []).includes(currentUser.uid);
+
+          const commentDiv = document.createElement("div");
+          commentDiv.className = "comment-item";
+
+          commentDiv.innerHTML = `
+            <strong>${safe(comment.userName || "Student")}</strong>
+            <p>${safe(comment.text || "")}</p>
+
+            <div class="comment-actions">
+              <button class="comment-like">
+                ${commentLiked ? "❤️" : "♡"}
+                Like (${(comment.likes || []).length})
+              </button>
+              <button class="reply-toggle">Reply</button>
+            </div>
+
+            <div class="comment-replies"></div>
+
+            <div class="reply-input-area"
+              style="display:none;margin-top:8px">
+              <input class="reply-input"
+                type="text"
+                placeholder="अपना Reply लिखें..."
+                style="width:75%;padding:9px;border:1px solid #ddd;border-radius:18px">
+
+              <button class="send-reply"
+                style="padding:9px;background:#833ab4;color:white;border:0;border-radius:18px">
+                Send
+              </button>
+            </div>
+          `;
+
+          // COMMENT LIKE
+
+          commentDiv.querySelector(".comment-like").onclick = async () => {
+            try {
+              await updateDoc(
+                doc(db, "posts", id, "comments", commentId),
+                {
+                  likes: commentLiked
+                    ? arrayRemove(currentUser.uid)
+                    : arrayUnion(currentUser.uid)
+                }
+              );
+            } catch (error) {
+              alert("Like नहीं हुआ: " + errorText(error));
+            }
+          };
+
+          // SHOW REPLY BOX
+
+          const replyArea = commentDiv.querySelector(".reply-input-area");
+
+          commentDiv.querySelector(".reply-toggle").onclick = () => {
+            replyArea.style.display =
+              replyArea.style.display === "none" ? "flex" : "none";
+          };
+
+          // SEND REPLY
+
+          const replyInput = commentDiv.querySelector(".reply-input");
+
+          commentDiv.querySelector(".send-reply").onclick = async () => {
+            const text = replyInput.value.trim();
+
+            if (!text) {
+              alert("Reply लिखें।");
+              return;
+            }
+
+            try {
+              await addDoc(
+                collection(db, "posts", id, "comments", commentId, "replies"),
+                {
+                  userId: currentUser.uid,
+                  userName: currentUser.displayName || "Student",
+                  text,
+                  likes: [],
+                  createdAt: serverTimestamp()
+                }
+              );
+
+              replyInput.value = "";
+              replyArea.style.display = "none";
+
+            } catch (error) {
+              console.error(error);
+              alert("Reply नहीं हुआ: " + errorText(error));
+            }
+          };
+
+          commentsBox.appendChild(commentDiv);
+
+          // LOAD REPLIES
+
+          const repliesBox = commentDiv.querySelector(".comment-replies");
+
+          const repliesQuery = query(
+            collection(db, "posts", id, "comments", commentId, "replies"),
+            orderBy("createdAt", "asc")
+          );
+
+          const stopReplies = onSnapshot(repliesQuery, repliesSnap => {
+            repliesBox.innerHTML = "";
+
+            repliesSnap.forEach(replyDoc => {
+              const reply = replyDoc.data();
+              const replyId = replyDoc.id;
+              const replyLiked = (reply.likes || []).includes(currentUser.uid);
+
+              const replyDiv = document.createElement("div");
+              replyDiv.className = "comment-item";
+
+              replyDiv.innerHTML = `
+                <strong>${safe(reply.userName || "Student")}</strong>
+                <p>${safe(reply.text || "")}</p>
+                <button class="reply-like"
+                  style="border:0;background:transparent;color:#833ab4;padding:5px">
+                  ${replyLiked ? "❤️" : "♡"}
+                  Like (${(reply.likes || []).length})
+                </button>
+              `;
+
+              replyDiv.querySelector(".reply-like").onclick = async () => {
+                try {
+                  await updateDoc(
+                    doc(
+                      db, "posts", id, "comments",
+                      commentId, "replies", replyId
+                    ),
+                    {
+                      likes: replyLiked
+                        ? arrayRemove(currentUser.uid)
+                        : arrayUnion(currentUser.uid)
+                    }
+                  );
+                } catch (error) {
+                  alert("Reply Like नहीं हुआ: " + errorText(error));
+                }
+              };
+
+              repliesBox.appendChild(replyDiv);
+            });
+          }, error => {
+            console.error("Replies error:", error);
+            repliesBox.textContent = errorText(error);
+          });
+
+          stopReplyListeners.push(stopReplies);
+        });
+      }, error => {
+        console.error("Comments error:", error);
+        commentsBox.textContent = errorText(error);
+      });
+
+      stopCommentListeners.push(stopComments);
     });
 
   }, error => {
@@ -451,6 +680,10 @@ function renderUsers(users) {
 
     div.querySelector(".followUser").onclick = async () => {
       await toggleFollow(user.uid);
+      const ownSnap = await getDoc(doc(db, "users", currentUser.uid));
+      const following = ownSnap.data()?.following || [];
+      div.querySelector(".followUser").textContent =
+        following.includes(user.uid) ? "Following" : "Follow";
     };
 
     div.querySelector(".messageUser").onclick = () => {
@@ -494,8 +727,6 @@ async function toggleFollow(targetUid) {
         following: arrayUnion(targetUid)
       });
     }
-
-    alert("Follow सूची अपडेट हो गई!");
 
   } catch (error) {
     console.error(error);
@@ -726,7 +957,6 @@ function loadMessages() {
 
       box.appendChild(div);
 
-      // सामने वाले के संदेश को Delivered और Read करना
       if (!mine && message.status === "sent") {
         updateMessageStatus(messageDoc.id, roomId, "delivered")
           .then(() => updateMessageStatus(messageDoc.id, roomId, "read"));
@@ -794,6 +1024,9 @@ $("logoutButton")?.addEventListener("click", async () => {
     if (stopMessages) stopMessages();
     if (stopPresence) stopPresence();
     if (stopUserPresence) stopUserPresence();
+
+    stopCommentListeners.forEach(stop => stop());
+    stopReplyListeners.forEach(stop => stop());
 
     localStorage.removeItem("studentsBookChatUser");
 
