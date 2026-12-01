@@ -1,52 +1,89 @@
-<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#833ab4"><meta name="description" content="Students Book — a community for students and teachers">
-<link rel="manifest" href="manifest.webmanifest"><title>Students Book</title>
-<style>
-:root{--p:#833ab4;--pink:#e1306c;--o:#f77737;--blue:#405de6;--ink:#252235;--muted:#817b8d;--line:#eeeaf2;--bg:#faf8fc}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer}
-.app{max-width:620px;margin:auto;background:#fff;min-height:100vh;padding-bottom:80px}.top{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--line);padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
-.brand{font-size:24px;font-weight:900;letter-spacing:-1px;background:linear-gradient(45deg,var(--p),var(--pink),var(--o));-webkit-background-clip:text;color:transparent}.actions{display:flex;gap:18px;font-size:22px}
-.view{display:none}.view.active{display:block}.tabs{display:flex;gap:8px;overflow:auto;padding:12px;scrollbar-width:none}.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:24px;padding:9px 13px;font-size:12px}.chip.active{background:#292333;color:white}
-.stories{display:flex;gap:14px;overflow:auto;padding:13px;border-block:1px solid var(--line)}.story{min-width:58px;text-align:center;font-size:11px}.ring{width:56px;height:56px;padding:3px;border-radius:50%;background:linear-gradient(45deg,var(--o),var(--pink),var(--p));margin:auto auto 5px}.avatar{width:100%;height:100%;border:2px solid white;border-radius:50%;display:grid;place-items:center;background:#f4e9fa;font-size:21px;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
-.composer{display:flex;gap:9px;padding:12px;border-bottom:1px solid var(--line);align-items:center}.compose{flex:1;text-align:left;border:1px solid var(--line);background:#fafafa;padding:11px 14px;border-radius:24px;color:#777;font-size:13px}
-.post{border-bottom:8px solid #faf8fc}.posthead{display:flex;align-items:center;gap:10px;padding:12px}.posthead .avatar{width:39px;height:39px;flex-shrink:0}.name{font-size:13px;font-weight:700}.meta{font-size:10px;color:var(--muted);margin-top:3px}.role{color:var(--p);font-size:9px;font-weight:bold}.more{margin-left:auto;border:0;background:none;font-size:22px}
-.posttext{padding:0 13px 10px;font-size:13px;white-space:pre-wrap;line-height:1.45}.media{width:100%;max-height:520px;object-fit:cover;background:#eee;display:block}.postbuttons{display:flex;gap:18px;padding:10px 13px;font-size:22px}.postbuttons button{border:0;background:none;padding:0}.liked{color:var(--pink)}.counts{padding:0 13px 8px;font-size:12px;font-weight:bold}.comments{padding:0 13px 12px}.comment{font-size:12px;margin:5px 0}.commentform{display:flex;gap:8px;padding:8px 13px;border-top:1px solid #f5f2f7}.commentform input{flex:1;border:0;outline:0;font-size:12px}.commentform button{border:0;background:none;color:var(--blue);font-weight:bold}
-.bottom{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 2px calc(10px + env(safe-area-inset-bottom));max-width:620px;margin:auto}.bottom button{background:none;border:0;font-size:20px}.bottom span{display:block;font-size:9px;color:#777;margin-top:3px}
-.panel{padding:16px}.card{border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;background:white}.field{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px}.primary{background:linear-gradient(90deg,var(--p),var(--pink));color:white;border:0;border-radius:11px;padding:12px 15px;font-weight:bold}.secondary{background:#f5eafa;color:#7136a2;border:0;border-radius:10px;padding:10px}.full{width:100%}.muted{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none!important}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
-.modal{display:none;position:fixed;inset:0;background:#0008;z-index:9;align-items:flex-end;justify-content:center}.sheet{background:white;border-radius:20px 20px 0 0;width:100%;max-width:620px;padding:18px 16px 30px;max-height:90vh;overflow:auto}.sheet h3{margin:0 0 10px}.close{float:right;border:0;background:none;font-size:23px}
-.auth{padding:25px 18px;text-align:center}.logo{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,var(--p),var(--pink),var(--o));display:grid;place-items:center;color:#fff;font-size:30px;margin:5px auto 12px}.auth h1{font-size:23px}.google{background:white;border:1px solid #ddd;border-radius:12px;padding:13px;width:100%;font-weight:bold}
-.profiletop{text-align:center;padding:22px}.profiletop .avatar{width:86px;height:86px;margin:auto auto 10px}.badge{font-size:10px;color:var(--p);font-weight:bold}
-@media(min-width:700px){body{padding:0}.app{border-inline:1px solid var(--line)}}
-</style></head>
-<body><div class="app">
-<header class="top"><div class="brand">Students Book</div><div class="actions"><button style="border:0;background:none" onclick="openModal('postModal')">＋</button><button style="border:0;background:none" onclick="showView('messages')">✉</button></div></header>
-<section id="authView" class="auth">
-<div class="logo">📚</div><h1>Welcome to Students Book</h1><p class="muted">A learning community for students and teachers.</p>
-<label class="muted">Choose account type</label><select id="signupRole" class="field"><option value="student">Student</option><option value="teacher">Teacher</option></select>
-<select id="signupLevel" class="field"><option>Class 6–10</option><option>Class 11–12</option><option>College</option><option>University</option><option>Competitive Exams</option></select>
-<input id="signupSubject" class="field hidden" placeholder="Your teaching subject">
-<button class="google" onclick="loginGoogle()">🌐 Continue with Google</button><p class="muted">By joining, use respectful behaviour and protect personal information.</p><div id="authMsg" class="muted"></div>
-</section>
-<main id="mainApp" class="hidden">
-<section id="homeView" class="view active">
-<div class="tabs" id="categoryTabs">
-<button class="chip active" onclick="setCategory('All',this)">All</button><button class="chip" onclick="setCategory('Class 6–10',this)">Class 6–10</button><button class="chip" onclick="setCategory('Class 11–12',this)">Class 11–12</button><button class="chip" onclick="setCategory('College',this)">College</button><button class="chip" onclick="setCategory('Competitive Exams',this)">Exams</button><button class="chip" onclick="setCategory('Teachers',this)">Teachers</button>
-</div>
-<div class="stories"><div class="story" onclick="openModal('storyModal')"><div class="ring"><div class="avatar">＋</div></div>Your story</div><div id="storyList" class="row"></div></div>
-<div class="composer"><div class="avatar" style="width:38px;height:38px">🙂</div><button class="compose" onclick="openModal('postModal')">Share something with your community…</button></div>
-<div id="feed"></div>
-</section>
-<section id="exploreView" class="view panel"><h2>Explore</h2><input id="searchInput" class="field" placeholder="Search students, teachers or posts" oninput="searchFeed()"><div id="searchResults"></div></section>
-<section id="messagesView" class="view panel"><h2>Messages</h2><p class="muted">Your conversations will appear here. Open a member profile and start a conversation.</p><div id="chatList"></div></section>
-<section id="profileView" class="view panel"><div id="profileContent"></div></section>
-<section id="notificationsView" class="view panel"><h2>Notifications</h2><div id="notifications" class="muted">No notifications yet.</div></section>
-</main>
-<nav id="bottomNav" class="bottom hidden"><button onclick="showView('home')">⌂<span>Home</span></button><button onclick="showView('explore')">⌕<span>Explore</span></button><button onclick="openModal('postModal')">⊕<span>Create</span></button><button onclick="showView('messages')">✉<span>Chat</span></button><button onclick="showView('profile')">◉<span>Profile</span></button></nav>
-</div>
-<div class="modal" id="postModal" onclick="if(event.target===this)closeModal('postModal')"><div class="sheet"><button class="close" onclick="closeModal('postModal')">×</button><h3>Create a post</h3><select id="postCategory" class="field"><option>Class 6–10</option><option>Class 11–12</option><option>College</option><option>Competitive Exams</option><option>Teachers</option></select><textarea id="postText" class="field" rows="4" placeholder="What would you like to share?"></textarea><input id="postFile" class="field" type="file" accept="image/*,video/*"><button class="primary full" onclick="publishPost()">Share post</button></div></div>
-<div class="modal" id="storyModal" onclick="if(event.target===this)closeModal('storyModal')"><div class="sheet"><button class="close" onclick="closeModal('storyModal')">×</button><h3>Add a story</h3><input id="storyFile" type="file" accept="image/*,video/*" class="field"><button class="primary full" onclick="publishStory()">Upload story</button></div></div>
-<div class="modal" id="chatModal" onclick="if(event.target===this)closeModal('chatModal')"><div class="sheet"><button class="close" onclick="closeModal('chatModal')">×</button><h3 id="chatTitle">Chat</h3><div id="chatMessages" style="max-height:45vh;overflow:auto"></div><div class="row"><input id="chatInput" class="field" placeholder="Write a message"><button class="primary" onclick="sendMessage()">Send</button></div></div></div>
-<script type="module" src="app.js"></script>
-</body></html>
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#833ab4">
+
+  <title>Students Book</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header>
+    📚 Students Book
+  </header>
+
+  <section class="welcome">
+    <h2>Welcome to Students Book!</h2>
+    <p>Students और Teachers के लिए अपना Social Network.</p>
+  </section>
+
+  <section class="stories">
+
+    <div class="story">
+      <img src="https://placehold.co/100x100?text=You" alt="Your Story">
+      <p>Your Story</p>
+    </div>
+
+    <div class="story">
+      <img src="https://placehold.co/100x100?text=Student" alt="Student">
+      <p>Student</p>
+    </div>
+
+    <div class="story">
+      <img src="https://placehold.co/100x100?text=Teacher" alt="Teacher">
+      <p>Teacher</p>
+    </div>
+
+  </section>
+
+  <section class="create-post">
+    <h3>📝 Create a Post</h3>
+
+    <textarea
+      id="postText"
+      placeholder="आपके मन में क्या है?"
+    ></textarea>
+
+    <button onclick="createPost()">
+      Post करें
+    </button>
+  </section>
+
+  <main id="feed">
+
+    <article class="post">
+      <h3>📚 Students Book</h3>
+
+      <p>
+        यहाँ विद्यार्थी और शिक्षक अपने विचार साझा कर सकेंगे।
+      </p>
+
+    </article>
+
+  </main>
+
+  <nav>
+    <a href="#">🏠 Home</a>
+
+    <a href="#feed">🔍 Explore</a>
+
+    <a href="#postText">➕ Post</a>
+
+    <a href="#" onclick="alert('Chat फीचर जल्द आएगा!')">
+      💬 Chat
+    </a>
+
+    <a href="#" onclick="alert('Profile फीचर जल्द आएगा!')">
+      👤 Profile
+    </a>
+  </nav>
+
+  <script src="app.js"></script>
+
+</body>
+</html>
