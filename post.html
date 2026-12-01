@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Students Book - Create Post</title>
+<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f3f8;font-family:Arial,sans-serif;color:#222}
+header{background:linear-gradient(120deg,#833ab4,#e1306c,#fd8d32);color:white;padding:17px;font-size:23px;font-weight:bold}
+main{max-width:650px;margin:auto;padding:15px 12px 90px}
+h2{color:#833ab4}
+.card{background:white;padding:18px;border-radius:14px;margin-top:15px;box-shadow:0 2px 10px #0001}
+textarea{width:100%;height:170px;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:16px;resize:vertical}
+button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;background:linear-gradient(120deg,#833ab4,#e1306c);color:white;font-size:16px;font-weight:bold}
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;background:white;display:flex;justify-content:space-around;padding:9px 2px;box-shadow:0 -2px 12px #0002}
+.bottom-nav a{flex:1;text-align:center;text-decoration:none;color:#666;font-size:12px;padding:5px 2px}
+.bottom-nav a span{display:block;font-size:21px;margin-bottom:3px}
+.bottom-nav a.active{color:#833ab4;font-weight:bold}
+</style>
+</head>
+<body>
+<header>Students Book</header>
+<main>
+<h2>Create Post</h2>
+<div class="card">
+<p>आपके मन में क्या है?</p>
+<textarea id="postText" placeholder="कुछ लिखें..."></textarea>
+<button id="createPostButton">Share Post</button>
+<p id="postMessage"></p>
+</div>
+</main>
+
+<nav class="bottom-nav">
+<a href="home.html"><span>⌂</span>Home</a>
+<a href="explore.html"><span>⌕</span>Explore</a>
+<a href="post.html" class="active"><span>＋</span>Post</a>
+<a href="chat.html"><span>✉</span>Chat</a>
+<a href="profile.html"><span>♙</span>Profile</a>
+</nav>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
