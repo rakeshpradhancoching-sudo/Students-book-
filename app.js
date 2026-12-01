@@ -48,6 +48,7 @@ function showPosts() {
 
     commentButton.onclick = () => {
       const comment = prompt("अपना Comment लिखें:");
+
       if (comment && comment.trim()) {
         post.comments.push(comment.trim());
         showPosts();
