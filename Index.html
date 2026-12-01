@@ -8,7 +8,14 @@
 
   <title>Students Book</title>
 
+  <!-- CSS File -->
   <link rel="stylesheet" href="style.css">
+
+  <!-- Mobile App Manifest -->
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- App Icon -->
+  <link rel="icon" href="https://placehold.co/192x192/833ab4/ffffff?text=SB">
 </head>
 
 <body>
@@ -22,6 +29,7 @@
     <p>Students और Teachers के लिए अपना Social Network.</p>
   </section>
 
+  <!-- Stories -->
   <section class="stories">
 
     <div class="story">
@@ -41,7 +49,9 @@
 
   </section>
 
+  <!-- Create Post -->
   <section class="create-post">
+
     <h3>📝 Create a Post</h3>
 
     <textarea
@@ -52,8 +62,10 @@
     <button onclick="createPost()">
       Post करें
     </button>
+
   </section>
 
+  <!-- Posts Feed -->
   <main id="feed">
 
     <article class="post">
@@ -62,12 +74,13 @@
       <p>
         यहाँ विद्यार्थी और शिक्षक अपने विचार साझा कर सकेंगे।
       </p>
-
     </article>
 
   </main>
 
+  <!-- Bottom Navigation -->
   <nav>
+
     <a href="#">🏠 Home</a>
 
     <a href="#feed">🔍 Explore</a>
@@ -81,8 +94,10 @@
     <a href="#" onclick="alert('Profile फीचर जल्द आएगा!')">
       👤 Profile
     </a>
+
   </nav>
 
+  <!-- JavaScript File -->
   <script src="app.js"></script>
 
 </body>
