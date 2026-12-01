@@ -2,71 +2,106 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
-  getAuth, GoogleAuthProvider, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, signInWithPopup,
-  signInWithRedirect, getRedirectResult, onAuthStateChanged,
-  signOut, updateProfile
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  onAuthStateChanged,
+  updateProfile,
+  signOut
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
-  getFirestore, doc, setDoc, getDoc, collection, addDoc,
-  getDocs, query, orderBy, onSnapshot, updateDoc,
-  arrayUnion, arrayRemove, serverTimestamp
+  getFirestore,
+  doc,
+  setDoc,
+  getDoc,
+  addDoc,
+  collection,
+  query,
+  orderBy,
+  onSnapshot,
+  getDocs,
+  updateDoc,
+  arrayUnion,
+  arrayRemove,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
+// Firebase Configuration
 const firebaseConfig = {
   apiKey: "AIzaSyCZW_122Hq7Esk7vUETw5SwBkwCgQliEf8",
   authDomain: "students-book-d956b.firebaseapp.com",
   projectId: "students-book-d956b",
   storageBucket: "students-book-d956b.firebasestorage.app",
   messagingSenderId: "528811277495",
-  appId: "1:528811277495:web:a7a1f9577338aa806fa132",
+  appId: "1:528811277495:web:a7f1f9577338aa806fa132",
   measurementId: "G-KP816DPLWQ"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const provider = new GoogleAuthProvider();
+const googleProvider = new GoogleAuthProvider();
 
 let currentUser = null;
 let selectedChatUser = null;
 let stopPosts = null;
 let stopMessages = null;
-let usersCache = [];
+let allUsers = [];
 
 const $ = id => document.getElementById(id);
 
-function message(text) {
-  $("authMessage").textContent = text;
-  if (text) setTimeout(() => {
-    if ($("authMessage").textContent === text) {
-      $("authMessage").textContent = "";
-    }
-  }, 5000);
+function showMessage(message) {
+  $("authMessage").textContent = message;
 }
 
-function safe(value) {
-  return String(value || "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#039;"
-  })[c]);
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
 }
 
-// Switch Login and Signup
-$("showLogin").onclick = () => {
-  $("signupSection").classList.add("hidden");
-  $("loginSection").classList.remove("hidden");
-  message("");
-};
+function showPage(pageId) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
 
-$("showSignup").onclick = () => {
-  $("loginSection").classList.add("hidden");
-  $("signupSection").classList.remove("hidden");
-  message("");
-};
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.classList.remove("active");
+  });
 
-// Email Signup
+  $(pageId).classList.add("active");
+
+  const activeButton = document.querySelector(
+    `.nav-btn[data-page="${pageId}"]`
+  );
+
+  if (activeButton) activeButton.classList.add("active");
+}
+
+function getErrorMessage(error) {
+  const messages = {
+    "auth/email-already-in-use": "यह Email पहले से रजिस्टर है। Login करें।",
+    "auth/invalid-email": "Email सही नहीं है।",
+    "auth/weak-password": "Password कम से कम 6 अक्षर का रखें।",
+    "auth/invalid-credential": "Email या Password गलत है।",
+    "auth/popup-closed-by-user": "Google Login बंद कर दिया गया।",
+    "auth/unauthorized-domain": "Firebase में वेबसाइट का Domain जोड़ें।",
+    "permission-denied": "Firebase Firestore Rules में अनुमति नहीं मिली।"
+  };
+
+  return messages[error.code] || error.message || "कुछ गलती हुई है।";
+}
+
+// Signup
 $("signupForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -75,193 +110,167 @@ $("signupForm").addEventListener("submit", async event => {
   const password = $("signupPassword").value;
   const role = $("signupRole").value;
 
-  if (!name) return message("अपना नाम लिखें।");
+  if (!name || !email || password.length < 6) {
+    showMessage("सभी जानकारी सही से भरें।");
+    return;
+  }
 
   try {
+    showMessage("Account बनाया जा रहा है...");
+
     const result = await createUserWithEmailAndPassword(
       auth, email, password
     );
 
-    await updateProfile(result.user, { displayName: name });
+    await updateProfile(result.user, {
+      displayName: name
+    });
 
     await setDoc(doc(db, "users", result.user.uid), {
-      uid: result.user.uid,
       name,
       email,
       role,
       bio: "",
       photo: "",
       createdAt: serverTimestamp()
-    });
+    }, { merge: true });
 
-    message("अकाउंट बन गया!");
+    $("signupForm").reset();
+    showMessage("Account बन गया!");
   } catch (error) {
-    message("Signup Error: " + error.message);
+    console.error(error);
+    showMessage(getErrorMessage(error));
   }
 });
 
-// Email Login
+// Login
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   try {
+    showMessage("Login हो रहा है...");
+
     await signInWithEmailAndPassword(
       auth,
       $("loginEmail").value.trim(),
       $("loginPassword").value
     );
-    message("Login सफल!");
+
+    $("loginForm").reset();
+    showMessage("");
   } catch (error) {
-    message("Login Error: " + error.message);
+    console.error(error);
+    showMessage(getErrorMessage(error));
   }
 });
 
 // Google Login / Signup
 async function googleLogin() {
   try {
-    await signInWithPopup(auth, provider);
+    showMessage("Google Account खुल रहा है...");
+
+    await signInWithPopup(auth, googleProvider);
   } catch (error) {
+    console.error(error);
+
     if (
       error.code === "auth/popup-blocked" ||
-      error.code === "auth/popup-closed-by-user" ||
-      error.code === "auth/cancelled-popup-request"
+      error.code === "auth/operation-not-supported-in-this-environment"
     ) {
-      try {
-        await signInWithRedirect(auth, provider);
-      } catch (e) {
-        message(e.message);
-      }
+      await signInWithRedirect(auth, googleProvider);
     } else {
-      message(error.message);
+      showMessage(getErrorMessage(error));
     }
   }
 }
 
-$("googleLogin").onclick = googleLogin;
-$("googleSignup").onclick = googleLogin;
+$("googleSignup").addEventListener("click", googleLogin);
+$("googleLogin").addEventListener("click", googleLogin);
 
-getRedirectResult(auth).catch(error => message(error.message));
+getRedirectResult(auth).catch(error => {
+  console.error(error);
+  showMessage(getErrorMessage(error));
+});
 
-// Logout
-$("logoutButton").onclick = async () => {
-  try {
-    await signOut(auth);
-    location.reload();
-  } catch (error) {
-    message(error.message);
+// User Profile
+async function loadProfile(user) {
+  const userRef = doc(db, "users", user.uid);
+  const snapshot = await getDoc(userRef);
+
+  if (!snapshot.exists()) {
+    await setDoc(userRef, {
+      name: user.displayName || "Student",
+      email: user.email || "",
+      role: "Student",
+      bio: "",
+      photo: ""
+    }, { merge: true });
   }
-};
 
-// Authentication state
-onAuthStateChanged(auth, async user => {
-  currentUser = user;
+  const profile = (await getDoc(userRef)).data();
 
-  if (!user) {
-    $("authArea").classList.remove("hidden");
-    $("appArea").classList.add("hidden");
-    if (stopPosts) stopPosts();
-    if (stopMessages) stopMessages();
+  $("profileName").value = profile.name || user.displayName || "";
+  $("profileBio").value = profile.bio || "";
+
+  $("profileDetails").innerHTML = `
+    <h3>${escapeHTML(profile.name || "User")}</h3>
+    <p>${escapeHTML(profile.role || "Student")}</p>
+    <p>${escapeHTML(profile.email || user.email || "")}</p>
+  `;
+}
+
+// Save Profile
+$("saveProfile").addEventListener("click", async () => {
+  if (!currentUser) return;
+
+  try {
+    const name = $("profileName").value.trim();
+    const bio = $("profileBio").value.trim();
+
+    await updateProfile(currentUser, { displayName: name });
+
+    await setDoc(doc(db, "users", currentUser.uid), {
+      name,
+      bio
+    }, { merge: true });
+
+    await loadProfile(currentUser);
+    alert("Profile Save हो गई!");
+  } catch (error) {
+    console.error(error);
+    alert(getErrorMessage(error));
+  }
+});
+
+// Create Post
+$("createPostButton").addEventListener("click", async () => {
+  if (!currentUser) return;
+
+  const text = $("postText").value.trim();
+
+  if (!text) {
+    alert("कुछ लिखकर पोस्ट करें।");
     return;
   }
 
   try {
-    const userRef = doc(db, "users", user.uid);
-    const userSnap = await getDoc(userRef);
-
-    if (!userSnap.exists()) {
-      await setDoc(userRef, {
-        uid: user.uid,
-        name: user.displayName || "Student",
-        email: user.email || "",
-        role: $("signupRole")?.value || "Student",
-        photo: user.photoURL || "",
-        bio: "",
-        createdAt: serverTimestamp()
-      });
-    }
-
-    $("authArea").classList.add("hidden");
-    $("appArea").classList.remove("hidden");
-
-    await loadProfile();
-    loadPosts();
-    await loadUsers();
-
-  } catch (error) {
-    message("डेटा लोड Error: " + error.message);
-  }
-});
-
-// Profile
-async function loadProfile() {
-  const snap = await getDoc(doc(db, "users", currentUser.uid));
-  if (!snap.exists()) return;
-
-  const data = snap.data();
-
-  $("profileName").value = data.name || "";
-  $("profileBio").value = data.bio || "";
-
-  $("profileDetails").innerHTML = `
-    <div style="text-align:center">
-      ${data.photo ? `<img src="${safe(data.photo)}" style="width:100px;height:100px;border-radius:50%;object-fit:cover">` : ""}
-      <h3>${safe(data.name)}</h3>
-      <p>${safe(data.role)}</p>
-      <p>${safe(data.bio)}</p>
-      <p>${safe(data.email)}</p>
-    </div>
-  `;
-}
-
-$("saveProfile").onclick = async () => {
-  if (!currentUser) return;
-
-  const name = $("profileName").value.trim();
-  const bio = $("profileBio").value.trim();
-
-  if (!name) return message("नाम लिखें।");
-
-  try {
-    await setDoc(doc(db, "users", currentUser.uid), {
-      name, bio
-    }, { merge: true });
-
-    await updateProfile(currentUser, { displayName: name });
-    await loadProfile();
-    message("Profile Save हो गई!");
-    await loadUsers();
-  } catch (error) {
-    message("Profile Error: " + error.message);
-  }
-};
-
-// Create Post
-$("createPostButton").onclick = async () => {
-  if (!currentUser) return message("पहले Login करें।");
-
-  const text = $("postText").value.trim();
-  if (!text) return message("कुछ लिखकर पोस्ट करें।");
-
-  try {
-    const profile = await getDoc(doc(db, "users", currentUser.uid));
-    const data = profile.data() || {};
-
     await addDoc(collection(db, "posts"), {
-      text,
       userId: currentUser.uid,
-      userName: data.name || currentUser.displayName || "User",
+      userName: currentUser.displayName || "Student",
+      text,
       likes: [],
       createdAt: serverTimestamp()
     });
 
     $("postText").value = "";
-    message("पोस्ट सफलतापूर्वक हो गई!");
+    showPage("homeSection");
   } catch (error) {
-    message("Post Error: " + error.message);
+    console.error(error);
+    alert(getErrorMessage(error));
   }
-};
+});
 
-// Load Feed
+// Load Home Feed
 function loadPosts() {
   if (stopPosts) stopPosts();
 
@@ -275,7 +284,7 @@ function loadPosts() {
     feed.innerHTML = "";
 
     if (snapshot.empty) {
-      feed.textContent = "अभी कोई पोस्ट नहीं है।";
+      feed.innerHTML = "<p>अभी कोई पोस्ट नहीं है। पहली पोस्ट आप करें!</p>";
       return;
     }
 
@@ -284,202 +293,248 @@ function loadPosts() {
       const id = postDoc.id;
       const liked = (post.likes || []).includes(currentUser.uid);
 
-      const card = document.createElement("div");
-      card.className = "feed-post";
+      const div = document.createElement("div");
+      div.className = "post";
+      div.id = "post-" + id;
 
-      const title = document.createElement("h3");
-      title.textContent = post.userName || "User";
+      div.innerHTML = `
+        <strong>${escapeHTML(post.userName || "Student")}</strong>
+        <small> · Students Book</small>
+        <p>${escapeHTML(post.text || "")}</p>
+        <div class="post-actions">
+          <button class="like-btn">${liked ? "❤️ Liked" : "♡ Like"} (${(post.likes || []).length})</button>
+          <button class="share-btn">Share</button>
+        </div>
+      `;
 
-      const content = document.createElement("p");
-      content.textContent = post.text || "";
-
-      const like = document.createElement("button");
-      like.textContent = liked ? "❤️ Liked" : "🤍 Like";
-      like.onclick = () => toggleLike(id, liked);
-
-      const share = document.createElement("button");
-      share.textContent = "↗️ Share";
-      share.style.background = "#16834a";
-      share.onclick = () => sharePost(id, post);
-
-      const commentInput = document.createElement("input");
-      commentInput.placeholder = "Comment लिखें";
-
-      const commentButton = document.createElement("button");
-      commentButton.textContent = "Comment";
-      commentButton.onclick = async () => {
-        const text = commentInput.value.trim();
-        if (!text) return;
+      div.querySelector(".like-btn").addEventListener("click", async () => {
+        const postRef = doc(db, "posts", id);
 
         try {
-          const profile = await getDoc(doc(db, "users", currentUser.uid));
-          await addDoc(collection(db, "posts", id, "comments"), {
-            text,
-            userId: currentUser.uid,
-            userName: profile.data()?.name || "User",
-            createdAt: serverTimestamp()
-          });
-          commentInput.value = "";
-          loadComments(id, comments);
+          if (liked) {
+            await updateDoc(postRef, {
+              likes: arrayRemove(currentUser.uid)
+            });
+          } else {
+            await updateDoc(postRef, {
+              likes: arrayUnion(currentUser.uid)
+            });
+          }
         } catch (error) {
-          message(error.message);
+          alert(getErrorMessage(error));
         }
-      };
+      });
 
-      const comments = document.createElement("div");
+      div.querySelector(".share-btn").addEventListener("click", async () => {
+        const shareText = post.text || "";
+        const shareUrl = location.origin + location.pathname + "#post-" + id;
 
-      card.append(title, content, like, share, commentInput, commentButton, comments);
-      feed.append(card);
-      loadComments(id, comments);
+        try {
+          if (navigator.share) {
+            await navigator.share({
+              title: "Students Book",
+              text: shareText,
+              url: shareUrl
+            });
+          } else {
+            await navigator.clipboard.writeText(shareText + "\n" + shareUrl);
+            alert("Post का लिंक Copy हो गया!");
+          }
+        } catch (error) {
+          console.log(error);
+        }
+      });
+
+      feed.appendChild(div);
     });
-  }, error => message("Feed Error: " + error.message));
+  }, error => {
+    console.error(error);
+    $("feed").textContent = getErrorMessage(error);
+  });
 }
 
-// Likes
-async function toggleLike(id, liked) {
+// Search Students and Teachers
+async function loadUsers() {
   try {
-    await updateDoc(doc(db, "posts", id), {
-      likes: liked
-        ? arrayRemove(currentUser.uid)
-        : arrayUnion(currentUser.uid)
-    });
-  } catch (error) {
-    message("Like Error: " + error.message);
-  }
-}
+    const snapshot = await getDocs(collection(db, "users"));
 
-// Comments
-async function loadComments(id, area) {
-  try {
-    const snap = await getDocs(collection(db, "posts", id, "comments"));
-    area.innerHTML = "<h4>Comments</h4>";
+    allUsers = [];
 
-    snap.forEach(item => {
-      const p = document.createElement("p");
-      p.textContent = (item.data().userName || "User") + ": " + item.data().text;
-      area.append(p);
+    snapshot.forEach(userDoc => {
+      if (userDoc.id !== currentUser.uid) {
+        allUsers.push({
+          uid: userDoc.id,
+          ...userDoc.data()
+        });
+      }
     });
+
+    renderUsers(allUsers);
   } catch (error) {
     console.error(error);
+    $("searchResults").textContent = getErrorMessage(error);
   }
 }
 
-// Share Post
-async function sharePost(id, post) {
-  const url = location.origin + location.pathname + "#post-" + id;
-  const shareData = {
-    title: "Students Book",
-    text: (post.userName || "User") + " की पोस्ट: " + post.text,
-    url
-  };
-
-  try {
-    if (navigator.share) {
-      await navigator.share(shareData);
-    } else {
-      await navigator.clipboard.writeText(
-        shareData.text + " " + url
-      );
-      message("Post का लिंक Copy हो गया!");
-    }
-  } catch (error) {
-    if (error.name !== "AbortError") {
-      message("Share नहीं हो पाया: " + error.message);
-    }
-  }
-}
-
-// Find Users
-async function loadUsers() {
-  const snap = await getDocs(collection(db, "users"));
-  usersCache = snap.docs
-    .filter(item => item.id !== currentUser.uid)
-    .map(item => ({ uid: item.id, ...item.data() }));
-
-  showUsers(usersCache);
-}
-
-function showUsers(users) {
-  const area = $("searchResults");
-  const chats = $("chatUsers");
-
-  area.innerHTML = "";
-  chats.innerHTML = "";
+function renderUsers(users) {
+  const results = $("searchResults");
+  results.innerHTML = "";
 
   if (!users.length) {
-    area.textContent = "कोई दूसरा User अभी नहीं मिला।";
-    chats.textContent = "Chat करने के लिए दूसरे Users का इंतजार करें।";
+    results.textContent = "कोई दूसरा User अभी नहीं मिला।";
     return;
   }
 
   users.forEach(user => {
-    const button = document.createElement("button");
-    button.textContent = (user.name || "User") + " · " + (user.role || "Student");
-    button.onclick = () => openChat(user);
-    area.append(button);
+    const div = document.createElement("div");
+    div.className = "content-card";
 
-    const chatButton = button.cloneNode(true);
-    chatButton.onclick = () => openChat(user);
-    chats.append(chatButton);
+    div.innerHTML = `
+      <strong>${escapeHTML(user.name || "Student")}</strong>
+      <p>${escapeHTML(user.role || "Student")}</p>
+      <button>Message</button>
+    `;
+
+    div.querySelector("button").addEventListener("click", () => {
+      openChat(user);
+    });
+
+    results.appendChild(div);
   });
 }
 
 $("searchUsers").addEventListener("input", () => {
-  const term = $("searchUsers").value.toLowerCase().trim();
-  showUsers(usersCache.filter(user =>
-    (user.name || "").toLowerCase().includes(term)
-  ));
+  const search = $("searchUsers").value.toLowerCase().trim();
+
+  const filtered = allUsers.filter(user =>
+    (user.name || "").toLowerCase().includes(search) ||
+    (user.role || "").toLowerCase().includes(search)
+  );
+
+  renderUsers(filtered);
 });
 
-// Open Private Chat
-async function openChat(user) {
+// Open Chat
+function openChat(user) {
   selectedChatUser = user;
 
-  $("chatMessages").innerHTML =
-    "<h3>Chat with " + safe(user.name) + "</h3><div id='messageList'></div>";
+  $("chatUsers").innerHTML = `
+    <strong>Chat with ${escapeHTML(user.name || "User")}</strong>
+  `;
+
+  showPage("chatSection");
+  loadMessages();
+}
+
+// Load Chat Messages
+function loadMessages() {
+  if (!currentUser || !selectedChatUser) return;
 
   if (stopMessages) stopMessages();
 
-  const roomId = [currentUser.uid, user.uid].sort().join("_");
-  const ref = collection(db, "chats", roomId, "messages");
-  const q = query(ref, orderBy("createdAt", "asc"));
+  const roomId = [
+    currentUser.uid,
+    selectedChatUser.uid
+  ].sort().join("_");
 
-  stopMessages = onSnapshot(q, snapshot => {
-    const list = $("messageList");
-    if (!list) return;
-    list.innerHTML = "";
+  const messagesQuery = query(
+    collection(db, "chats", roomId, "messages"),
+    orderBy("createdAt", "asc")
+  );
 
-    snapshot.forEach(item => {
-      const data = item.data();
-      const p = document.createElement("p");
-      p.textContent =
-        (data.senderId === currentUser.uid ? "आप: " : user.name + ": ") +
-        data.text;
-      p.style.cssText = "background:#eee;padding:10px;border-radius:8px;margin:6px 0";
-      list.append(p);
+  stopMessages = onSnapshot(messagesQuery, snapshot => {
+    const box = $("chatMessages");
+    box.innerHTML = "";
+
+    snapshot.forEach(messageDoc => {
+      const message = messageDoc.data();
+      const div = document.createElement("div");
+
+      div.className = "post";
+      div.innerHTML = `
+        <strong>${message.senderId === currentUser.uid ? "You" : escapeHTML(selectedChatUser.name || "User")}</strong>
+        <p>${escapeHTML(message.text || "")}</p>
+      `;
+
+      box.appendChild(div);
     });
-  }, error => message("Chat Error: " + error.message));
+
+    box.scrollTop = box.scrollHeight;
+  }, error => {
+    console.error(error);
+    $("chatMessages").textContent = getErrorMessage(error);
+  });
 }
 
-// Send Message
-$("sendMessage").onclick = async () => {
-  if (!selectedChatUser) return message("पहले किसी User को चुनें।");
+// Send Chat Message
+$("sendMessage").addEventListener("click", async () => {
+  if (!currentUser || !selectedChatUser) {
+    alert("पहले Explore में जाकर किसी User को चुनें।");
+    return;
+  }
 
   const text = $("messageText").value.trim();
+
   if (!text) return;
 
-  const roomId = [currentUser.uid, selectedChatUser.uid].sort().join("_");
+  const roomId = [
+    currentUser.uid,
+    selectedChatUser.uid
+  ].sort().join("_");
 
   try {
-    await addDoc(collection(db, "chats", roomId, "messages"), {
-      text,
-      senderId: currentUser.uid,
-      receiverId: selectedChatUser.uid,
-      createdAt: serverTimestamp()
-    });
+    await addDoc(
+      collection(db, "chats", roomId, "messages"),
+      {
+        senderId: currentUser.uid,
+        receiverId: selectedChatUser.uid,
+        text,
+        createdAt: serverTimestamp()
+      }
+    );
 
     $("messageText").value = "";
   } catch (error) {
-    message("Message Error: " + error.message);
+    console.error(error);
+    alert(getErrorMessage(error));
   }
-};
+});
+
+// Logout
+$("logoutButton").addEventListener("click", async () => {
+  try {
+    if (stopPosts) stopPosts();
+    if (stopMessages) stopMessages();
+
+    await signOut(auth);
+    selectedChatUser = null;
+  } catch (error) {
+    alert(getErrorMessage(error));
+  }
+});
+
+// Firebase Authentication State
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+
+  if (user) {
+    $("authArea").style.display = "none";
+    $("appArea").style.display = "block";
+
+    try {
+      await loadProfile(user);
+      loadPosts();
+      await loadUsers();
+      showPage("homeSection");
+    } catch (error) {
+      console.error(error);
+      alert("डेटा लोड नहीं हुआ: " + getErrorMessage(error));
+    }
+  } else {
+    $("authArea").style.display = "block";
+    $("appArea").style.display = "none";
+    $("signupSection").style.display = "block";
+    $("loginSection").style.display = "none";
+    showMessage("");
+  }
+});
