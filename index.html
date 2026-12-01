@@ -5,135 +5,89 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#833ab4">
-
   <title>Students Book</title>
-
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.webmanifest">
-
-  <link rel="icon"
-    href="https://placehold.co/192x192/833ab4/ffffff?text=SB">
-
 </head>
-
 <body>
 
-  <!-- Header -->
-  <header>
-    📚 Students Book
-  </header>
+<header class="header">
+  <h1>📚 Students Book</h1>
+</header>
 
-  <!-- Welcome and Login -->
-  <section class="welcome">
+<main class="container">
 
-    <h2>Welcome to Students Book!</h2>
+  <section class="card" id="loginArea">
+    <h2>Students Book में आपका स्वागत है!</h2>
+    <p>Students और Teachers का अपना Social Network</p>
 
-    <p>Students और Teachers का अपना Social Network.</p>
+    <select id="userRole">
+      <option value="Student">Student</option>
+      <option value="Teacher">Teacher</option>
+    </select>
 
-    <div id="loginArea">
-
-      <label for="userRole">आप कौन हैं?</label>
-
-      <select id="userRole">
-        <option value="Student">Student</option>
-        <option value="Teacher">Teacher</option>
-      </select>
-
-      <button id="googleLogin">
-        Continue with Google
-      </button>
-
-    </div>
-
-    <div id="userArea" style="display:none">
-
-      <p id="userName"></p>
-
-      <button id="logoutButton">
-        Logout
-      </button>
-
-    </div>
-
+    <button id="googleLogin">Google से Login करें</button>
   </section>
 
-  <!-- Stories -->
-  <section class="stories">
-
-    <div class="story">
-      <img src="https://placehold.co/100x100?text=You"
-           alt="Your Story">
-      <p>Your Story</p>
-    </div>
-
-    <div class="story">
-      <img src="https://placehold.co/100x100?text=Student"
-           alt="Student">
-      <p>Student</p>
-    </div>
-
-    <div class="story">
-      <img src="https://placehold.co/100x100?text=Teacher"
-           alt="Teacher">
-      <p>Teacher</p>
-    </div>
-
+  <section class="card" id="userArea" style="display:none">
+    <h2>नमस्ते, <span id="userName"></span> 👋</h2>
+    <button id="logoutButton">Logout</button>
   </section>
 
-  <!-- Create Post -->
-  <section class="create-post">
-
-    <h3>📝 Create a Post</h3>
-
-    <textarea
-      id="postText"
-      placeholder="आपके मन में क्या है?"
-    ></textarea>
-
-    <button onclick="createPost()">
-      Post करें
-    </button>
-
+  <section class="card" id="homeSection">
+    <h2>🏠 Home</h2>
+    <p>आपकी नई पोस्ट यहाँ दिखाई देंगी।</p>
   </section>
 
-  <!-- Feed -->
-  <main id="feed">
+  <section class="card" id="createPostSection">
+    <h2>✍️ कुछ नया लिखें</h2>
+    <textarea id="postText" placeholder="आपके मन में क्या है?"></textarea>
+    <button onclick="createPost()">Post करें</button>
+  </section>
 
-    <article class="post">
+  <section class="card" id="feedSection">
+    <h2>📰 सभी पोस्ट</h2>
+    <div id="feed">
+      <p>अभी कोई पोस्ट नहीं है।</p>
+    </div>
+  </section>
 
-      <h3>📚 Students Book</h3>
+  <section class="card" id="profileSection">
+    <h2>👤 My Profile</h2>
+    <div id="profileDetails">
+      <p>Login करने के बाद आपकी Profile यहाँ दिखेगी।</p>
+    </div>
+    <input id="profileName" type="text" placeholder="अपना नाम">
+    <textarea id="profileBio" placeholder="अपने बारे में लिखें"></textarea>
+    <button id="saveProfile">Profile Save करें</button>
+  </section>
 
-      <p>
-        यहाँ विद्यार्थी और शिक्षक अपने विचार साझा कर सकेंगे।
-      </p>
+  <section class="card" id="exploreSection">
+    <h2>🔍 Explore</h2>
+    <input id="searchUsers" type="text" placeholder="Students और Teachers खोजें">
+    <div id="searchResults"></div>
+  </section>
 
-    </article>
+  <section class="card" id="chatSection">
+    <h2>💬 Chat</h2>
+    <div id="chatUsers">
+      <p>Chat करने के लिए किसी User को चुनें।</p>
+    </div>
+    <div id="chatMessages"></div>
+    <input id="messageText" type="text" placeholder="अपना Message लिखें">
+    <button id="sendMessage">Send</button>
+  </section>
 
-  </main>
+</main>
 
-  <!-- Bottom Navigation -->
-  <nav>
+<nav class="bottom-nav">
+  <a href="#homeSection">🏠 Home</a>
+  <a href="#exploreSection">🔍 Explore</a>
+  <a href="#createPostSection">➕ Post</a>
+  <a href="#chatSection">💬 Chat</a>
+  <a href="#profileSection">👤 Profile</a>
+</nav>
 
-    <a href="#">🏠 Home</a>
-
-    <a href="#feed">🔍 Explore</a>
-
-    <a href="#postText">➕ Post</a>
-
-    <a href="#"
-       onclick="alert('Chat फीचर जल्द आएगा!')">
-      💬 Chat
-    </a>
-
-    <a href="#"
-       onclick="alert('Profile फीचर जल्द आएगा!')">
-      👤 Profile
-    </a>
-
-  </nav>
-
-  <!-- Firebase JavaScript -->
-  <script type="module" src="app.js"></script>
-
+<script type="module" src="app.js"></script>
 </body>
 </html>
