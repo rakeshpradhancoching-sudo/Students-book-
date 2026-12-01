@@ -8,42 +8,73 @@
 
   <title>Students Book</title>
 
-  <!-- CSS File -->
   <link rel="stylesheet" href="style.css">
-
-  <!-- Mobile App Manifest -->
   <link rel="manifest" href="manifest.webmanifest">
 
-  <!-- App Icon -->
-  <link rel="icon" href="https://placehold.co/192x192/833ab4/ffffff?text=SB">
+  <link rel="icon"
+    href="https://placehold.co/192x192/833ab4/ffffff?text=SB">
+
 </head>
 
 <body>
 
+  <!-- Header -->
   <header>
     📚 Students Book
   </header>
 
+  <!-- Welcome and Login -->
   <section class="welcome">
+
     <h2>Welcome to Students Book!</h2>
-    <p>Students और Teachers के लिए अपना Social Network.</p>
+
+    <p>Students और Teachers का अपना Social Network.</p>
+
+    <div id="loginArea">
+
+      <label for="userRole">आप कौन हैं?</label>
+
+      <select id="userRole">
+        <option value="Student">Student</option>
+        <option value="Teacher">Teacher</option>
+      </select>
+
+      <button id="googleLogin">
+        Continue with Google
+      </button>
+
+    </div>
+
+    <div id="userArea" style="display:none">
+
+      <p id="userName"></p>
+
+      <button id="logoutButton">
+        Logout
+      </button>
+
+    </div>
+
   </section>
 
   <!-- Stories -->
   <section class="stories">
 
     <div class="story">
-      <img src="https://placehold.co/100x100?text=You" alt="Your Story">
+      <img src="https://placehold.co/100x100?text=You"
+           alt="Your Story">
       <p>Your Story</p>
     </div>
 
     <div class="story">
-      <img src="https://placehold.co/100x100?text=Student" alt="Student">
+      <img src="https://placehold.co/100x100?text=Student"
+           alt="Student">
       <p>Student</p>
     </div>
 
     <div class="story">
-      <img src="https://placehold.co/100x100?text=Teacher" alt="Teacher">
+      <img src="https://placehold.co/100x100?text=Teacher"
+           alt="Teacher">
       <p>Teacher</p>
     </div>
 
@@ -65,15 +96,17 @@
 
   </section>
 
-  <!-- Posts Feed -->
+  <!-- Feed -->
   <main id="feed">
 
     <article class="post">
+
       <h3>📚 Students Book</h3>
 
       <p>
         यहाँ विद्यार्थी और शिक्षक अपने विचार साझा कर सकेंगे।
       </p>
+
     </article>
 
   </main>
@@ -87,18 +120,20 @@
 
     <a href="#postText">➕ Post</a>
 
-    <a href="#" onclick="alert('Chat फीचर जल्द आएगा!')">
+    <a href="#"
+       onclick="alert('Chat फीचर जल्द आएगा!')">
       💬 Chat
     </a>
 
-    <a href="#" onclick="alert('Profile फीचर जल्द आएगा!')">
+    <a href="#"
+       onclick="alert('Profile फीचर जल्द आएगा!')">
       👤 Profile
     </a>
 
   </nav>
 
-  <!-- JavaScript File -->
-  <script src="app.js"></script>
+  <!-- Firebase JavaScript -->
+  <script type="module" src="app.js"></script>
 
 </body>
 </html>
