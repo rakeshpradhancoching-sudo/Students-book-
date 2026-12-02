@@ -1,21 +1,24 @@
 
 {
+  "id": "./",
   "name": "Students Book",
   "short_name": "StudentsBook",
   "description": "Students और Teachers का Social Network",
+  "lang": "hi",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f5f0fa",
   "theme_color": "#833ab4",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://placehold.co/192x192/833ab4/ffffff?text=SB",
+      "src": "./logo.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "https://placehold.co/512x512/833ab4/ffffff?text=SB",
+      "src": "./logo.png",
       "sizes": "512x512",
       "type": "image/png"
     }
