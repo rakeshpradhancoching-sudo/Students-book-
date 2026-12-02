@@ -1,0 +1,15 @@
+
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.rakeshpradhancoching_sudo.twa",
+      "sha256_cert_fingerprints": [
+        "C5:F6:F2:70:43:0F:FA:E6:9E:55:66:76:42:76:92:C3:66:44:FF:9A:B3:DD:3E:70:F6:52:3A:69:A3:23:66:3F"
+      ]
+    }
+  }
+]
