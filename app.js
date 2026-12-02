@@ -46,11 +46,15 @@ let stopPosts = null;
 let stopMessages = null;
 let stopPresence = null;
 let stopUserPresence = null;
+let stopNotifications = null;
+let stopNotificationCount = null;
 let allUsers = [];
 let presenceStarted = false;
 
 let stopCommentListeners = [];
 let stopReplyListeners = [];
+
+// COMMON FUNCTIONS
 
 function errorText(error) {
   const messages = {
@@ -94,6 +98,167 @@ async function ensureUser(user, role = "Student") {
       createdAt: serverTimestamp()
     });
   }
+}
+
+// NOTIFICATION CREATE FUNCTION
+
+async function sendNotification(receiverId, type, extra = {}) {
+  if (!currentUser || !receiverId) return;
+  if (receiverId === currentUser.uid) return;
+
+  try {
+    await addDoc(collection(db, "notifications"), {
+      senderId: currentUser.uid,
+      senderName: currentUser.displayName || "Student",
+      receiverId,
+      type,
+      message: extra.message || "",
+      postId: extra.postId || "",
+      commentId: extra.commentId || "",
+      read: false,
+      createdAt: serverTimestamp()
+    });
+  } catch (error) {
+    console.error("Notification create error:", error);
+  }
+}
+
+// NOTIFICATION TEXT
+
+function notificationText(notification) {
+  const name = safe(notification.senderName || "Someone");
+
+  const messages = {
+    like: `${name} ने आपकी Post Like की।`,
+    comment: `${name} ने आपकी Post पर Comment किया।`,
+    reply: `${name} ने आपके Comment का Reply दिया।`,
+    follow: `${name} ने आपको Follow किया।`
+  };
+
+  return messages[notification.type] || `${name} ने आपके लिए Notification भेजी।`;
+}
+
+// NOTIFICATION SYSTEM
+
+function startNotificationCount() {
+  if (!currentUser) return;
+
+  if (stopNotificationCount) {
+    stopNotificationCount();
+  }
+
+  const countQuery = query(
+    collection(db, "notifications"),
+    where("receiverId", "==", currentUser.uid)
+  );
+
+  stopNotificationCount = onSnapshot(countQuery, snapshot => {
+    const unread = snapshot.docs.filter(item =>
+      item.data().read !== true
+    ).length;
+
+    const badge = $("notificationCount");
+
+    if (badge) {
+      badge.textContent = unread;
+      badge.style.display = unread > 0 ? "inline-block" : "none";
+    }
+
+    const title = $("notificationTitle");
+
+    if (title) {
+      title.textContent = unread > 0
+        ? `आपकी Notifications (${unread} नई)`
+        : "आपकी Notifications";
+    }
+  }, error => {
+    console.error("Notification count error:", error);
+  });
+}
+
+function loadNotifications() {
+  const list = $("notificationList");
+  if (!list || !currentUser) return;
+
+  if (stopNotifications) {
+    stopNotifications();
+  }
+
+  const notificationsQuery = query(
+    collection(db, "notifications"),
+    where("receiverId", "==", currentUser.uid),
+    orderBy("createdAt", "desc")
+  );
+
+  stopNotifications = onSnapshot(notificationsQuery, snapshot => {
+    list.innerHTML = "";
+
+    if (snapshot.empty) {
+      list.innerHTML = `
+        <div class="empty">
+          <h3>🔔 अभी कोई Notification नहीं है।</h3>
+          <p>जब कोई आपको Like, Comment या Follow करेगा, यहाँ दिखाई देगा।</p>
+        </div>
+      `;
+      return;
+    }
+
+    snapshot.forEach(notificationDoc => {
+      const notification = notificationDoc.data();
+      const notificationId = notificationDoc.id;
+
+      const div = document.createElement("div");
+      div.className = "notification";
+
+      if (notification.read !== true) {
+        div.classList.add("unread");
+      }
+
+      let dateText = "अभी";
+
+      if (notification.createdAt?.toDate) {
+        dateText = notification.createdAt
+          .toDate()
+          .toLocaleString("en-IN");
+      }
+
+      div.innerHTML = `
+        <p>${notificationText(notification)}</p>
+        <small>${safe(dateText)}</small>
+        ${notification.read !== true
+          ? '<small style="color:#833ab4;font-weight:bold"> · नई</small>'
+          : ""}
+      `;
+
+      div.style.cursor = "pointer";
+
+      div.onclick = async () => {
+        try {
+          if (notification.read !== true) {
+            await updateDoc(
+              doc(db, "notifications", notificationId),
+              { read: true }
+            );
+          }
+
+          if (notification.postId) {
+            location.href = "home.html#post-" +
+              encodeURIComponent(notification.postId);
+          } else if (notification.type === "follow") {
+            location.href = "explore.html";
+          }
+        } catch (error) {
+          console.error("Notification open error:", error);
+          alert(errorText(error));
+        }
+      };
+
+      list.appendChild(div);
+    });
+  }, error => {
+    console.error("Notifications error:", error);
+    list.textContent = errorText(error);
+  });
 }
 
 // ONLINE / OFFLINE
@@ -256,6 +421,8 @@ onAuthStateChanged(auth, async user => {
 
     if (stopPresence) stopPresence();
     if (stopUserPresence) stopUserPresence();
+    if (stopNotifications) stopNotifications();
+    if (stopNotificationCount) stopNotificationCount();
 
     if (page !== "index.html") {
       location.href = "index.html";
@@ -272,11 +439,13 @@ onAuthStateChanged(auth, async user => {
   try {
     await ensureUser(user);
     startPresence(user);
+    startNotificationCount();
 
     if (page === "home.html") loadFeed();
     if (page === "explore.html") loadUsers();
     if (page === "profile.html") loadProfile();
     if (page === "chat.html") startChat();
+    if (page === "notifications.html") loadNotifications();
 
   } catch (error) {
     console.error(error);
@@ -316,6 +485,7 @@ function loadFeed() {
 
       const div = document.createElement("div");
       div.className = "post";
+      div.id = "post-" + id;
 
       div.innerHTML = `
         <strong>${safe(post.userName || "Student")}</strong>
@@ -343,7 +513,7 @@ function loadFeed() {
         </div>
       `;
 
-      // POST LIKE
+      // POST LIKE + NOTIFICATION
 
       div.querySelector(".like").onclick = async () => {
         try {
@@ -352,6 +522,14 @@ function loadFeed() {
               ? arrayRemove(currentUser.uid)
               : arrayUnion(currentUser.uid)
           });
+
+          if (!liked && post.userId) {
+            await sendNotification(post.userId, "like", {
+              message: "आपकी Post Like की।",
+              postId: id
+            });
+          }
+
         } catch (error) {
           alert(errorText(error));
         }
@@ -378,7 +556,7 @@ function loadFeed() {
         }
       };
 
-      // ADD COMMENT
+      // ADD COMMENT + NOTIFICATION
 
       const commentInput = div.querySelector(".comment-input");
 
@@ -400,6 +578,13 @@ function loadFeed() {
           });
 
           commentInput.value = "";
+
+          if (post.userId) {
+            await sendNotification(post.userId, "comment", {
+              message: "आपकी Post पर Comment किया।",
+              postId: id
+            });
+          }
 
         } catch (error) {
           console.error(error);
@@ -488,7 +673,7 @@ function loadFeed() {
               replyArea.style.display === "none" ? "flex" : "none";
           };
 
-          // SEND REPLY
+          // SEND REPLY + NOTIFICATION
 
           const replyInput = commentDiv.querySelector(".reply-input");
 
@@ -514,6 +699,14 @@ function loadFeed() {
 
               replyInput.value = "";
               replyArea.style.display = "none";
+
+              if (comment.userId) {
+                await sendNotification(comment.userId, "reply", {
+                  message: "आपके Comment का Reply दिया।",
+                  postId: id,
+                  commentId
+                });
+              }
 
             } catch (error) {
               console.error(error);
@@ -680,8 +873,10 @@ function renderUsers(users) {
 
     div.querySelector(".followUser").onclick = async () => {
       await toggleFollow(user.uid);
+
       const ownSnap = await getDoc(doc(db, "users", currentUser.uid));
       const following = ownSnap.data()?.following || [];
+
       div.querySelector(".followUser").textContent =
         following.includes(user.uid) ? "Following" : "Follow";
     };
@@ -708,7 +903,7 @@ $("searchUsers")?.addEventListener("input", () => {
   ));
 });
 
-// FOLLOW / UNFOLLOW
+// FOLLOW / UNFOLLOW + NOTIFICATION
 
 async function toggleFollow(targetUid) {
   if (!currentUser || targetUid === currentUser.uid) return;
@@ -725,6 +920,10 @@ async function toggleFollow(targetUid) {
     } else {
       await updateDoc(ownRef, {
         following: arrayUnion(targetUid)
+      });
+
+      await sendNotification(targetUid, "follow", {
+        message: "आपको Follow किया।"
       });
     }
 
@@ -1024,6 +1223,8 @@ $("logoutButton")?.addEventListener("click", async () => {
     if (stopMessages) stopMessages();
     if (stopPresence) stopPresence();
     if (stopUserPresence) stopUserPresence();
+    if (stopNotifications) stopNotifications();
+    if (stopNotificationCount) stopNotificationCount();
 
     stopCommentListeners.forEach(stop => stop());
     stopReplyListeners.forEach(stop => stop());
