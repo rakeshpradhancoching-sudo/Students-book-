@@ -21,6 +21,31 @@ header{
  padding:17px;
  font-size:23px;
  font-weight:bold;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.notification-link{
+ position:relative;
+ color:white;
+ text-decoration:none;
+ font-size:25px;
+ padding:3px 8px;
+}
+#notificationCount{
+ position:absolute;
+ top:-5px;
+ right:-3px;
+ background:#fff;
+ color:#e1306c;
+ border-radius:50%;
+ min-width:18px;
+ height:18px;
+ font-size:11px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-weight:bold;
 }
 main{
  max-width:650px;
@@ -100,7 +125,14 @@ label{font-weight:bold;font-size:14px}
 </head>
 
 <body>
-<header>Students Book</header>
+
+<header>
+ <span>Students Book</span>
+ <a href="notifications.html" class="notification-link" aria-label="Notifications">
+  🔔
+  <span id="notificationCount">0</span>
+ </a>
+</header>
 
 <main>
 <div class="card profile-top">
