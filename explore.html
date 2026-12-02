@@ -4,29 +4,139 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#833ab4">
 <title>Students Book - Explore</title>
 <link rel="stylesheet" href="style.css">
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f3f8;font-family:Arial,sans-serif}
-header{background:linear-gradient(120deg,#833ab4,#e1306c,#fd8d32);color:white;padding:17px;font-size:23px;font-weight:bold}
-main{max-width:650px;margin:auto;padding:15px 12px 90px}
+
+body{
+  margin:0;
+  background:#f5f3f8;
+  font-family:Arial,sans-serif
+}
+
+header{
+  background:linear-gradient(120deg,#833ab4,#e1306c,#fd8d32);
+  color:white;
+  padding:17px;
+  font-size:23px;
+  font-weight:bold;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.notification-link{
+  color:white;
+  text-decoration:none;
+  font-size:23px;
+  position:relative;
+  padding:4px 8px;
+}
+
+#notificationCount{
+  display:none;
+  position:absolute;
+  top:-5px;
+  right:-3px;
+  background:red;
+  color:white;
+  font-size:11px;
+  min-width:18px;
+  height:18px;
+  border-radius:50%;
+  text-align:center;
+  line-height:18px;
+  padding:0 4px;
+}
+
+main{
+  max-width:650px;
+  margin:auto;
+  padding:15px 12px 90px
+}
+
 h2{color:#833ab4}
-input{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:15px}
-.user{background:white;padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0001}
-.user button{background:#833ab4;color:white;border:0;padding:10px 16px;border-radius:8px}
-.bottom-nav{position:fixed;bottom:0;left:0;width:100%;background:white;display:flex;justify-content:space-around;padding:9px 2px;box-shadow:0 -2px 12px #0002}
-.bottom-nav a{flex:1;text-align:center;text-decoration:none;color:#666;font-size:12px;padding:5px 2px}
-.bottom-nav a span{display:block;font-size:21px;margin-bottom:3px}
-.bottom-nav a.active{color:#833ab4;font-weight:bold}
+
+input{
+  width:100%;
+  padding:14px;
+  border:1px solid #ddd;
+  border-radius:10px;
+  font-size:15px
+}
+
+.user{
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  margin:12px 0;
+  box-shadow:0 2px 8px #0001
+}
+
+.user button{
+  background:#833ab4;
+  color:white;
+  border:0;
+  padding:10px 16px;
+  border-radius:8px
+}
+
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  background:white;
+  display:flex;
+  justify-content:space-around;
+  padding:9px 2px;
+  box-shadow:0 -2px 12px #0002
+}
+
+.bottom-nav a{
+  flex:1;
+  text-align:center;
+  text-decoration:none;
+  color:#666;
+  font-size:12px;
+  padding:5px 2px
+}
+
+.bottom-nav a span{
+  display:block;
+  font-size:21px;
+  margin-bottom:3px
+}
+
+.bottom-nav a.active{
+  color:#833ab4;
+  font-weight:bold
+}
 </style>
 </head>
+
 <body>
-<header>Students Book</header>
+
+<header>
+  <span>Students Book</span>
+
+  <a href="notifications.html"
+     class="notification-link"
+     aria-label="Notifications">
+    🔔
+    <span id="notificationCount">0</span>
+  </a>
+</header>
+
 <main>
 <h2>Explore</h2>
 <p>Students और Teachers को खोजें</p>
+
 <input id="searchUsers" placeholder="नाम से खोजें...">
+
 <div id="searchResults">
   <p>Users लोड हो रहे हैं...</p>
 </div>
