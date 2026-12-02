@@ -1238,3 +1238,20 @@ $("logoutButton")?.addEventListener("click", async () => {
     alert(errorText(error));
   }
 });
+
+// PWA SERVICE WORKER REGISTRATION
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(registration => {
+        console.log(
+          "Students Book App Ready:",
+          registration.scope
+        );
+      })
+      .catch(error => {
+        console.error("Service Worker Error:", error);
+      });
+  });
+}
