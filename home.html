@@ -27,6 +27,33 @@
       position: sticky;
       top: 0;
       z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .notification-link {
+      color: white;
+      text-decoration: none;
+      font-size: 23px;
+      position: relative;
+      padding: 4px 8px;
+    }
+
+    #notificationCount {
+      display: none;
+      position: absolute;
+      top: -5px;
+      right: -3px;
+      background: red;
+      color: white;
+      font-size: 11px;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 18px;
+      padding: 0 4px;
     }
 
     main {
@@ -169,7 +196,15 @@
 
 <body>
 
-<header>Students Book</header>
+<header>
+  <span>Students Book</span>
+
+  <a href="notifications.html" class="notification-link"
+     aria-label="Notifications">
+    🔔
+    <span id="notificationCount">0</span>
+  </a>
+</header>
 
 <main>
   <h2>Home</h2>
