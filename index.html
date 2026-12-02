@@ -6,52 +6,154 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#833ab4">
 <title>Students Book - Login</title>
+
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f3f8;font-family:Arial,sans-serif}
-header{background:linear-gradient(120deg,#833ab4,#e1306c,#fd8d32);color:white;padding:20px;text-align:center;font-size:25px;font-weight:bold}
-.auth{max-width:420px;margin:35px auto;padding:18px}
-.card{background:white;padding:22px;border-radius:15px;box-shadow:0 2px 12px #0001}
-h2{text-align:center;color:#833ab4}
-input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
-button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:9px;background:linear-gradient(120deg,#833ab4,#e1306c);color:white;font-size:16px;font-weight:bold}
+
+body{
+  margin:0;
+  background:#f5f3f8;
+  font-family:Arial,sans-serif;
+}
+
+header{
+  background:linear-gradient(120deg,#833ab4,#e1306c,#fd8d32);
+  color:white;
+  padding:20px;
+  text-align:center;
+  font-size:25px;
+  font-weight:bold;
+}
+
+header img{
+  width:90px;
+  height:90px;
+  object-fit:contain;
+  display:block;
+  margin:0 auto 8px;
+  border-radius:50%;
+  background:white;
+}
+
+.auth{
+  max-width:420px;
+  margin:35px auto;
+  padding:18px;
+}
+
+.card{
+  background:white;
+  padding:22px;
+  border-radius:15px;
+  box-shadow:0 2px 12px #0001;
+}
+
+h2{
+  text-align:center;
+  color:#833ab4;
+}
+
+input,select{
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border:1px solid #ddd;
+  border-radius:9px;
+  font-size:15px;
+}
+
+button{
+  width:100%;
+  padding:13px;
+  margin-top:10px;
+  border:0;
+  border-radius:9px;
+  background:linear-gradient(120deg,#833ab4,#e1306c);
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+}
+
 p{text-align:center}
-a{color:#833ab4;font-weight:bold}
-#authMessage{color:#d22;overflow-wrap:anywhere}
+
+a{
+  color:#833ab4;
+  font-weight:bold;
+}
+
+#authMessage{
+  color:#d22;
+  overflow-wrap:anywhere;
+}
 </style>
 </head>
+
 <body>
-<header>Students Book</header>
+
+<header>
+  <img src="logo.png" alt="Students Book Logo">
+  Students Book
+</header>
 
 <div class="auth">
+
 <div class="card" id="signupSection">
+
 <h2>Create Account</h2>
+
 <form id="signupForm">
+
 <input id="signupName" placeholder="पूरा नाम" required>
+
 <input id="signupEmail" type="email" placeholder="Email" required>
+
 <input id="signupPassword" type="password" placeholder="Password (कम से कम 6 अक्षर)" required minlength="6">
+
 <select id="signupRole">
 <option value="Student">Student</option>
 <option value="Teacher">Teacher</option>
 </select>
+
 <button type="submit">Sign Up</button>
+
 </form>
-<button id="googleSignup" type="button">Continue with Google</button>
+
+<button id="googleSignup" type="button">
+Continue with Google
+</button>
+
 <p>पहले से अकाउंट है? <a href="#" id="showLogin">Login करें</a></p>
+
 </div>
 
 <div class="card" id="loginSection" style="display:none">
+
 <h2>Welcome Back</h2>
+
 <form id="loginForm">
+
 <input id="loginEmail" type="email" placeholder="Email" required>
+
 <input id="loginPassword" type="password" placeholder="Password" required>
+
 <button type="submit">Login</button>
+
 </form>
-<button id="googleLogin" type="button">Login with Google</button>
+
+<button id="googleLogin" type="button">
+Login with Google
+</button>
+
 <p>नया अकाउंट? <a href="#" id="showSignup">Sign Up करें</a></p>
+
 </div>
+
 <p id="authMessage"></p>
+
 </div>
 
 <script>
@@ -61,6 +163,7 @@ document.getElementById("showLogin").onclick = e => {
  document.getElementById("loginSection").style.display="block";
  document.getElementById("authMessage").textContent="";
 };
+
 document.getElementById("showSignup").onclick = e => {
  e.preventDefault();
  document.getElementById("loginSection").style.display="none";
@@ -68,6 +171,8 @@ document.getElementById("showSignup").onclick = e => {
  document.getElementById("authMessage").textContent="";
 };
 </script>
+
 <script type="module" src="app.js"></script>
+
 </body>
 </html>
