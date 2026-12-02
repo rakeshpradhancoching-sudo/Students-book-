@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#833ab4">
+  <title>Notifications - Students Book</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f5f3f8;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      background: linear-gradient(120deg,#833ab4,#e1306c);
+      color: white;
+      padding: 18px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    main {
+      max-width: 650px;
+      margin: 20px auto;
+      padding: 12px;
+    }
+
+    .notification {
+      background: white;
+      padding: 16px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px #0001;
+    }
+
+    .notification.unread {
+      background: #f0e8ff;
+      border-left: 4px solid #833ab4;
+    }
+
+    .notification p {
+      margin: 0 0 7px;
+    }
+
+    .notification small {
+      color: #777;
+    }
+
+    #notificationList {
+      margin-top: 15px;
+    }
+
+    .empty {
+      text-align: center;
+      color: #777;
+      padding: 30px 10px;
+    }
+
+    .bottom-nav {
+      display: flex;
+      justify-content: space-around;
+      background: white;
+      padding: 12px 4px;
+      position: sticky;
+      bottom: 0;
+      box-shadow: 0 -2px 8px #0001;
+    }
+
+    .bottom-nav a {
+      color: #833ab4;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>🔔 Notifications</header>
+
+<main>
+  <h2>आपकी Notifications</h2>
+
+  <div id="notificationList">
+    <p class="empty">Notifications लोड हो रही हैं...</p>
+  </div>
+</main>
+
+<nav class="bottom-nav">
+  <a href="home.html">Home</a>
+  <a href="explore.html">Explore</a>
+  <a href="post.html">Post</a>
+  <a href="chat.html">Chat</a>
+  <a href="profile.html">Profile</a>
+</nav>
+
+<script type="module" src="app.js"></script>
+
+</body>
+</html>
